@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ExternalLink, Play, X } from "lucide-react";
+import { Coins, ExternalLink, Heart, Play, X } from "lucide-react";
 import { CARD_NO, CATEGORIES, REGION_NAME, TOTAL_CARDS, channelUrl, type Channel } from "../data/channels";
-import { RARITY_INFO, fmtWan, rarityOf, starsOf } from "../lib/gacha";
+import { useGame } from "../lib/game";
+import { RARITY_INFO, sparesOf, fmtWan, rarityOf, starsOf } from "../lib/gacha";
 import { loadTopVideos, thumbUrl, videoUrl, type TopVideo } from "../lib/videos";
 import { CardFront } from "./CardFace";
 
-export default function ChannelDetail({ ch, copies, onClose }: { ch: Channel; copies: number; onClose: () => void }) {
+export default function ChannelDetail({ ch, onClose }: { ch: Channel; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -24,6 +25,19 @@ export default function ChannelDetail({ ch, copies, onClose }: { ch: Channel; co
       before?.focus?.();
     };
   }, []);
+
+  const { save, toggleFav, trade, count } = useGame();
+  const copies = save.owned[ch.id] ?? 0;
+  const fav = save.favs.includes(ch.id);
+  const spare = sparesOf(save, [ch.id]);
+  const counted = useRef("");
+  useEffect(() => {
+    if (counted.current === ch.id) return;
+    counted.current = ch.id;
+    count("details");
+    // once per opened card
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ch.id]);
 
   const rar = rarityOf(ch.subs);
   const facts: [string, string][] = [
@@ -70,12 +84,29 @@ export default function ChannelDetail({ ch, copies, onClose }: { ch: Channel; co
             </div>
             <a
               href={channelUrl(ch)}
+              onClick={() => count("videos")}
               target="_blank"
               rel="noreferrer noopener"
               className="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-black text-white no-underline"
             >
               <ExternalLink size={16} /> 去 YouTube 睇頻道
             </a>
+            <div className="flex flex-wrap gap-2">
+              {(copies > 0 || fav) && (
+                <button
+                  onClick={() => toggleFav(ch.id)}
+                  aria-pressed={fav}
+                  className={`flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-bold ${fav ? "border-pink-400 bg-pink-500/20 text-pink-100" : "border-white/20 text-white/90"}`}
+                >
+                  <Heart size={16} fill={fav ? "currentColor" : "none"} /> {fav ? "已加入最愛" : "加入最愛"}
+                </button>
+              )}
+              {spare.cards > 0 && (
+                <button onClick={() => trade([ch.id])} className="flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-amber-300/50 px-4 text-sm font-bold text-amber-100 hover:bg-amber-300/10">
+                  <Coins size={16} /> 換走 {spare.cards} 張重複 +{spare.points} pts
+                </button>
+              )}
+            </div>
             <dl className="grid grid-cols-3 gap-2">
               {facts.map(([k, v]) => (
                 <div key={k} className="min-w-0 rounded-xl border border-white/8 bg-white/[0.04] px-3 py-2">
@@ -97,6 +128,7 @@ export default function ChannelDetail({ ch, copies, onClose }: { ch: Channel; co
 }
 
 function TopVideos({ ch }: { ch: Channel }) {
+  const { count } = useGame();
   const [videos, setVideos] = useState<TopVideo[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -121,7 +153,7 @@ function TopVideos({ ch }: { ch: Channel }) {
           {videos
             ? videos.map((v) => (
                 <li key={v.id} className="min-w-0">
-                  <a href={videoUrl(v)} target="_blank" rel="noreferrer noopener" className="group block text-white no-underline" title={v.title}>
+                  <a href={videoUrl(v)} onClick={() => count("videos")} target="_blank" rel="noreferrer noopener" className="group block text-white no-underline" title={v.title}>
                     <span className="relative block aspect-video overflow-hidden rounded-xl bg-white/10">
                       <img
                         src={thumbUrl(v)}

@@ -168,10 +168,53 @@ export function drawCards(theme: PackTheme, count: number): Channel[] {
   return cards;
 }
 
+// ── duplicates ─────────────────────────────────────────────────
+
+/** Points for each spare copy. The last copy of a card is never traded. */
+export const SPARE_VALUE: Record<Rarity, number> = { N: 1, R: 2, SR: 5, SSR: 15, UR: 50 };
+
+export function sparesOf(s: SaveData, ids: string[] = Object.keys(s.owned)): { cards: number; points: number } {
+  let cards = 0;
+  let points = 0;
+  for (const id of ids) {
+    const n = (s.owned[id] ?? 0) - 1;
+    if (n <= 0) continue;
+    cards += n;
+    points += n * SPARE_VALUE[rarityOf(CHANNEL_BY_ID[id].subs)];
+  }
+  return { cards, points };
+}
+
+export function applyTrade(s: SaveData, ids: string[] = Object.keys(s.owned)): SaveData {
+  const { cards, points } = sparesOf(s, ids);
+  if (!cards) return s;
+  const owned = { ...s.owned };
+  for (const id of ids) if (owned[id] > 1) owned[id] = 1;
+  return bump({ ...s, owned, points: s.points + points }, { traded: cards });
+}
+
 // ── persistence ────────────────────────────────────────────────
+
+/** Lifetime counters used by achievements. */
+export type StatKey =
+  | "five" | "ten" | "taiwan" | "legend" | "spent" | "traded" | "shares" | "details" | "videos" | "night"
+  | "allNew" | "gold2" | "gold3" | "soloUR" | "twin" | "twoUR" | "earlyUR" | "noNew";
+export type Stats = Partial<Record<StatKey, number>>;
+
+export interface Days {
+  last: string; // local date of the latest visit
+  streak: number;
+  best: number;
+  total: number;
+}
 
 export interface SaveData {
   owned: Record<string, number>; // channel id -> copies
+  got: Record<string, number>; // channel id -> when first drawn (unix seconds)
+  favs: string[];
+  ach: Record<string, number>; // achievement id -> when earned (unix seconds)
+  stats: Stats;
+  days: Days;
   draws: number;
   points: number;
   unlocked: UnlockId[];
@@ -179,39 +222,59 @@ export interface SaveData {
   history: string[]; // last drawn ids, newest first
 }
 
-const KEY = "hkcard.save.v2";
+export const SAVE_KEY = "hkcard.save.v2";
 const OLD_KEY = "hkcard.save.v1";
 const UNLOCK_IDS: UnlockId[] = ["skip", "draw5", "draw10", ...CAT_LIST.map((c) => c.id)];
 // one-time unlocks sold by an earlier version; refunded when the save loads
 const REFUNDS: Record<string, number> = { multi: 20, taiwan: 50, legend: 100 };
 
 export function emptySave(): SaveData {
-  return { owned: {}, draws: 0, points: 0, unlocked: [], autoSkip: false, history: [] };
+  return { owned: {}, got: {}, favs: [], ach: {}, stats: {}, days: { last: "", streak: 0, best: 0, total: 0 }, draws: 0, points: 0, unlocked: [], autoSkip: false, history: [] };
 }
 
 const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+const isMap = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const counts = (v: unknown, known?: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(isMap(v) ? v : {}).map(([k, n]) => [k, count(n)] as const).filter(([k, n]) => n > 0 && (!known || known[k])));
+const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!CHANNEL_BY_ID[x]) : []);
+
+/** Turn stored JSON of any version into a valid save, or null if it is not one. */
+export function parseSave(raw: string | null): SaveData | null {
+  let d: Record<string, unknown>;
+  try {
+    d = JSON.parse(raw ?? "null");
+  } catch {
+    return null;
+  }
+  if (!isMap(d) || !isMap(d.owned)) return null;
+  const unlocked: string[] = Array.isArray(d.unlocked) ? d.unlocked : [];
+  const days = isMap(d.days) ? d.days : {};
+  return {
+    owned: counts(d.owned, CHANNEL_BY_ID),
+    got: counts(d.got, CHANNEL_BY_ID),
+    favs: [...new Set(ids(d.favs))],
+    ach: counts(d.ach),
+    stats: counts(d.stats) as Stats,
+    days: { last: typeof days.last === "string" ? days.last : "", streak: count(days.streak), best: count(days.best), total: count(days.total) },
+    draws: count(d.draws),
+    points: count(d.points) + unlocked.reduce((n, u) => n + (REFUNDS[u] ?? 0), 0),
+    unlocked: UNLOCK_IDS.filter((u) => unlocked.includes(u)),
+    autoSkip: d.autoSkip === true && unlocked.includes("skip"),
+    history: ids(d.history).slice(0, 30),
+  };
+}
 
 export function loadSave(): SaveData {
   try {
-    const d = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (d && typeof d.owned === "object" && d.owned) {
-      const unlocked: string[] = Array.isArray(d.unlocked) ? d.unlocked : [];
-      return {
-        owned: Object.fromEntries(Object.entries(d.owned as Record<string, number>).filter(([id]) => CHANNEL_BY_ID[id])),
-        draws: count(d.draws),
-        points: count(d.points) + unlocked.reduce((n, u) => n + (REFUNDS[u] ?? 0), 0),
-        unlocked: UNLOCK_IDS.filter((u) => unlocked.includes(u)),
-        autoSkip: d.autoSkip === true && unlocked.includes("skip"),
-        history: Array.isArray(d.history) ? d.history : [],
-      };
-    }
+    const save = parseSave(localStorage.getItem(SAVE_KEY));
+    if (save) return save;
     // carry over cards collected in the first version; points start at zero
     const old = JSON.parse(localStorage.getItem(OLD_KEY) ?? "null");
     if (old?.owned) {
       const map = LEGACY as Record<string, string>;
-      const save = emptySave();
-      for (const [id, n] of Object.entries(old.owned as Record<string, number>)) if (map[id]) save.owned[map[id]] = n;
-      return save;
+      const fresh = emptySave();
+      for (const [id, n] of Object.entries(old.owned as Record<string, number>)) if (map[id]) fresh.owned[map[id]] = n;
+      return fresh;
     }
   } catch {
     /* unreadable save: start fresh */
@@ -221,28 +284,84 @@ export function loadSave(): SaveData {
 
 export function persist(d: SaveData) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(d));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(d));
   } catch {
     /* ignore */
   }
 }
 
-export function applyDraw(s: SaveData, cards: Channel[], cost: number): SaveData {
+export const nowSec = () => Math.floor(Date.now() / 1000);
+
+export function bump(s: SaveData, by: Stats): SaveData {
+  const stats = { ...s.stats };
+  for (const [k, n] of Object.entries(by) as [StatKey, number][]) if (n) stats[k] = (stats[k] ?? 0) + n;
+  return { ...s, stats };
+}
+
+const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Count today's visit once. */
+export function applyVisit(s: SaveData, now = new Date()): SaveData {
+  const today = dayKey(now);
+  if (s.days.last >= today) return s;
+  const y = new Date(now);
+  y.setDate(y.getDate() - 1);
+  const streak = s.days.last === dayKey(y) ? s.days.streak + 1 : 1;
+  return { ...s, days: { last: today, streak, best: Math.max(s.days.best, streak), total: s.days.total + 1 } };
+}
+
+export function applyDraw(s: SaveData, cards: Channel[], cost: number, theme: PackTheme): SaveData {
   const owned = { ...s.owned };
-  for (const c of cards) owned[c.id] = (owned[c.id] ?? 0) + 1;
-  return {
-    ...s,
-    owned,
-    draws: s.draws + cards.length,
-    points: s.points - cost + cards.length,
-    history: [...cards.map((c) => c.id), ...s.history].slice(0, 30),
-  };
+  const got = { ...s.got };
+  let fresh = 0;
+  for (const c of cards) {
+    if (!owned[c.id]) {
+      fresh++;
+      got[c.id] = nowSec();
+    }
+    owned[c.id] = (owned[c.id] ?? 0) + 1;
+  }
+  const n = cards.length;
+  const tiers = cards.map((c) => rarityOf(c.subs));
+  const ur = tiers.filter((r) => r === "UR").length;
+  const gold = ur + tiers.filter((r) => r === "SSR").length;
+  const free = theme !== "legend"; // luck only counts where SSR is not certain
+  return bump(
+    {
+      ...s,
+      owned,
+      got,
+      draws: s.draws + n,
+      points: s.points - cost + n,
+      history: [...cards.map((c) => c.id), ...s.history].slice(0, 30),
+    },
+    {
+      five: +(n === 5),
+      ten: +(n === 10),
+      taiwan: theme === "taiwan" ? n : 0,
+      legend: theme === "legend" ? n : 0,
+      spent: cost,
+      night: +(new Date().getHours() < 5),
+      allNew: +(n === 10 && fresh === 10),
+      noNew: +(n === 10 && fresh === 0),
+      gold2: +(free && n === 5 && gold >= 2),
+      gold3: +(free && n === 10 && gold >= 3),
+      soloUR: +(free && n === 1 && ur === 1),
+      twoUR: +(free && ur >= 2),
+      twin: +(new Set(cards.map((c) => c.id)).size < n),
+      earlyUR: +(free && ur > 0 && s.draws < 30),
+    },
+  );
 }
 
 export function applyUnlock(s: SaveData, id: UnlockId): SaveData {
   const cost = unlockCost(id);
   if (s.unlocked.includes(id) || s.points < cost) return s;
-  return { ...s, points: s.points - cost, unlocked: [...s.unlocked, id], autoSkip: id === "skip" ? true : s.autoSkip };
+  return bump({ ...s, points: s.points - cost, unlocked: [...s.unlocked, id], autoSkip: id === "skip" ? true : s.autoSkip }, { spent: cost });
+}
+
+export function toggleFav(s: SaveData, id: string): SaveData {
+  return { ...s, favs: s.favs.includes(id) ? s.favs.filter((f) => f !== id) : [id, ...s.favs] };
 }
 
 export function uniqueOwned(d: SaveData): number {

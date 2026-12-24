@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import confetti from "canvas-confetti";
-import { Coins, Layers, Library, Lock, Package, SkipForward, Sparkles } from "lucide-react";
+import { Coins, Layers, Library, Lock, Package, Share2, SkipForward } from "lucide-react";
 import { CAT_LIST, CHANNEL_BY_ID, RANKED, type Channel } from "../data/channels";
 import {
   DRAW_COUNTS,
@@ -23,14 +24,22 @@ import {
   type UnlockId,
 } from "../lib/gacha";
 import { useLongPress } from "../lib/useLongPress";
+import { SpeakerMark } from "./Logo";
 import { Avatar, CardBack, CardFront } from "./CardFace";
 import ChannelDetail from "./ChannelDetail";
+import ShareDialog from "./ShareDialog";
+import { PerRowControl } from "./PerRow";
+import PackPicker, { type PackOption } from "./PackPicker";
 
 type Phase = "idle" | "shaking" | "tearing" | "revealing" | "done";
 
 interface Props {
   save: SaveData;
-  onCommit: (cards: Channel[], cost: number) => void;
+  perRow: number;
+  onPerRow: (n: number) => void;
+  onCommit: (cards: Channel[], cost: number, theme: PackTheme) => void;
+  /** True while cards are still face down. */
+  onOpening: (busy: boolean) => void;
   onUnlock: (id: UnlockId) => void;
   onToggleSkip: () => void;
   onGoCollection: () => void;
@@ -47,7 +56,7 @@ function themeInfo(theme: PackTheme): { name: string; color: string } {
   return SPECIAL_PACKS.find((p) => p.id === theme) ?? THEMES.find((t) => t.id === theme)!;
 }
 
-export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onGoCollection }: Props) {
+export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock, onToggleSkip, onOpening, onGoCollection }: Props) {
   const [theme, setTheme] = useState<PackTheme>("all");
   const [phase, setPhase] = useState<Phase>("idle");
   const [cards, setCards] = useState<Channel[]>([]);
@@ -56,6 +65,9 @@ export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onG
   const [flash, setFlash] = useState(false);
   const [detail, setDetail] = useState<Channel | null>(null);
   const [picked, setPicked] = useState<number>(1);
+  const [sharing, setSharing] = useState(false);
+  const round = useRef(0);
+  const stage = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
 
   const has = (id: UnlockId) => save.unlocked.includes(id);
@@ -65,6 +77,8 @@ export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onG
   const locked = need !== null && !has(need);
   const special = SPECIAL_PACKS.find((p) => p.id === theme);
   const busy = phase !== "idle" && phase !== "done";
+
+  useEffect(() => onOpening(busy), [busy, onOpening]);
 
   const clearTimers = useCallback(() => {
     timers.current.forEach((t) => window.clearTimeout(t));
@@ -108,6 +122,8 @@ export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onG
     const multi = drawUnlock(count);
     if (busy || locked || (multi && !has(multi)) || save.points < cost) return;
     setPicked(count);
+    // after scrolling through a long result, bring the next one back into view
+    if (stage.current && stage.current.getBoundingClientRect().top < (window.innerWidth < 640 ? 92 : 60)) stage.current.scrollIntoView({ block: "start" });
     clearTimers();
     setFlash(false);
     const drawn = drawCards(theme, count);
@@ -120,7 +136,8 @@ export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onG
       }),
     );
     setCards(drawn);
-    onCommit(drawn, cost);
+    round.current++;
+    onCommit(drawn, cost, theme);
 
     if (fast) {
       setFlipped(drawn.map(() => true));
@@ -163,18 +180,87 @@ export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onG
     setPhase("idle");
   };
 
+  const packs: PackOption[] = [
+    ...THEMES.map((t) => {
+      const u = requiredUnlock(t.id);
+      return { ...t, unlock: u !== null && !has(u) ? unlockCost(u) : undefined };
+    }),
+    ...SPECIAL_PACKS.map((p) => ({ id: p.id, name: p.name, color: p.color, perDraw: p.costPerDraw })),
+  ].map((p) => ({ ...p, count: poolFor(p.id).length, face: facesFor(p.id)[0] }));
+
   const { name: themeName, color: themeColor } = themeInfo(theme);
   const poolCount = poolFor(theme).length;
   const odds = useMemo(() => oddsFor(theme), [theme]);
   const lastCost = drawCost(theme, picked);
   const packVisible = phase === "idle" || phase === "shaking" || phase === "tearing";
 
+  // Lives outside the page flow with a fixed height: results of any size can
+  // never move the buttons.
+  const note =
+    phase === "done"
+      ? `${lastCost > 0 ? `−${lastCost} pts · ` : ""}+${cards.length} pts · 新卡 ${newFlags.filter(Boolean).length} 張`
+      : locked && need
+        ? `解鎖一次，永久可用${save.points < unlockCost(need) ? ` · 仲差 ${unlockCost(need) - save.points} pts` : ""}`
+        : special
+          ? special.tagline
+          : `5 抽保底 ${guaranteeFor(5)} 或以上 · 10 抽保底 ${guaranteeFor(10)} 或以上`;
+
+  const actionBar = createPortal(
+    <div className="action-bar fixed inset-x-0 bottom-0 z-40 border-t border-white/12 bg-[#0a0816]/95 px-3 pt-2">
+      <p className={`h-5 truncate text-center text-xs leading-5 ${phase === "done" ? "font-bold text-pink-200" : "text-white/75"}`}>{note}</p>
+      <div className="mx-auto mt-1 grid h-16 max-w-md grid-cols-3 gap-2 sm:gap-3">
+        {locked && need ? (
+          <button
+            onClick={() => onUnlock(need)}
+            disabled={save.points < unlockCost(need)}
+            className="btn-primary col-span-3 flex items-center justify-center gap-2 rounded-2xl text-base font-black text-white"
+          >
+            <Coins size={18} /> 用 {unlockCost(need)} pts 解鎖{themeName}
+          </button>
+        ) : (
+          DRAW_COUNTS.map((n) => {
+            const multi = drawUnlock(n);
+            const shut = multi !== null && !has(multi);
+            const cost = shut ? unlockCost(multi) : drawCost(theme, n);
+            const active = busy && n === picked;
+            return (
+              <button
+                key={n}
+                data-draw={n}
+                data-locked={shut}
+                onClick={() => (active ? skipAnim() : shut ? onUnlock(multi) : open(n))}
+                disabled={busy ? !(active && canSkip) : cost > save.points}
+                className={`${n === 1 ? "btn-primary" : "btn-ghost"} h-16 overflow-hidden rounded-2xl px-1 text-center text-white disabled:cursor-not-allowed disabled:opacity-55`}
+              >
+                <span className="flex h-6 items-center justify-center gap-1.5 whitespace-nowrap text-base font-black">
+                  {active ? (
+                    canSkip ? <><SkipForward size={16} /> 跳過</> : "開緊包…"
+                  ) : (
+                    <>{shut ? <Lock size={15} /> : n === 1 ? <Package size={17} /> : <Layers size={17} />} {n} 抽</>
+                  )}
+                </span>
+                <span className={`block h-4 whitespace-nowrap text-xs font-bold leading-4 ${shut ? "text-amber-200" : "text-white/85"}`}>
+                  {shut ? `${cost} pts 解鎖` : cost === 0 ? "免費" : `${cost.toLocaleString()} pts`}
+                </span>
+              </button>
+            );
+          })
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+
   return (
-    <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-6">
-      {detail && <ChannelDetail ch={detail} copies={save.owned[detail.id] ?? 0} onClose={() => setDetail(null)} />}
+    <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-4 sm:pt-6">
+      {detail && <ChannelDetail ch={detail} onClose={() => setDetail(null)} />}
+      {sharing && <ShareDialog cards={cards} onClose={() => setSharing(false)} />}
       {flash && <div className="flash-overlay go" />}
 
-      <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+      <div className="mb-4 sm:hidden">
+        <PackPicker packs={packs} value={theme} points={save.points} disabled={busy} onPick={pick} />
+      </div>
+      <div className="mb-3 hidden flex-wrap items-center justify-center gap-2 sm:flex">
         {THEMES.map((t) => {
           const u = requiredUnlock(t.id);
           const shut = u !== null && !has(u);
@@ -191,18 +277,23 @@ export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onG
           );
         })}
       </div>
-      <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
+      <div className="mb-6 hidden flex-wrap items-center justify-center gap-2 sm:flex">
         {SPECIAL_PACKS.map((p) => (
           <ThemeChip key={p.id} active={theme === p.id} color={p.color} label={p.name} sub={`每抽 ${p.costPerDraw} pts`} onClick={() => pick(p.id)} />
         ))}
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="relative flex min-h-[560px] flex-col items-center justify-center rounded-3xl border border-white/10 bg-white/[0.02] p-4 sm:p-6">
+        <div ref={stage} className="relative flex min-h-[440px] scroll-mt-[104px] flex-col sm:scroll-mt-20 items-center rounded-3xl sm:min-h-[560px] border border-white/10 bg-white/[0.02] p-4 sm:p-6">
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
             <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full opacity-30 blur-3xl transition-colors duration-700" style={{ background: themeColor }} />
           </div>
 
+          <div className="relative mb-3 flex w-full items-center justify-between gap-2">
+            <span className="text-xs text-white/70">{phase === "done" ? "長按卡牌睇詳情" : ""}</span>
+            <PerRowControl value={perRow} onChange={onPerRow} />
+          </div>
+          <div className="relative flex w-full flex-1 flex-col items-center justify-center">
           {packVisible && (
             <div className="relative w-56 sm:w-64" style={{ ["--pack-c" as string]: themeColor }}>
               <div className={`pack ${phase === "shaking" ? "shaking" : "pack-idle"} ${phase === "tearing" ? "torn" : ""} ${locked ? "locked" : ""}`}>
@@ -224,14 +315,14 @@ export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onG
           )}
 
           {!packVisible && (
-            <div className="relative flex w-full flex-wrap items-start justify-center gap-4 lg:gap-x-3">
+            <div className="relative flex w-full flex-wrap items-start justify-center gap-x-2 gap-y-3 sm:gap-x-3">
               {cards.map((c, i) => {
                 const rar = rarityOf(c.subs);
                 return (
                   <div
-                    key={`${save.draws}-${i}`}
-                    className={`rise-in ${cards.length === 1 ? "w-[72vw] max-w-[290px]" : cards.length === 5 ? "w-[40vw] max-w-[188px]" : "w-[40vw] max-w-[188px] lg:w-[17%] lg:max-w-none"}`}
-                    style={{ animationDelay: fast ? "0s" : `${i * 0.08}s` }}
+                    key={`${round.current}-${i}`}
+                    className={`rise-in min-w-0 ${cards.length === 1 ? "w-[62vw] max-w-[280px]" : "per-row max-w-[280px]"}`}
+                    style={{ ["--n" as string]: perRow, animationDelay: fast ? "0s" : `${i * 0.08}s` }}
                   >
                     <HoldCard enabled={flipped[i]} label={`${c.name}，長按睇詳情`} onHold={() => setDetail(c)}>
                       {flipped[i] && <div className="burst go" style={{ ["--burst-c" as string]: RARITY_INFO[rar].glow }} />}
@@ -246,90 +337,31 @@ export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onG
                         </div>
                       </div>
                     </HoldCard>
-                    {phase === "done" && (
-                      <div className="mt-2 text-center text-xs text-white/75">
-                        <b style={{ color: RARITY_INFO[rar].color }}>{rar}</b> {c.name}
-                        {!newFlags[i] && <span className="ml-1 text-white/50">（複卡 ×{save.owned[c.id] ?? 1}）</span>}
+                    {/* always two lines, so nothing shifts when the names appear */}
+                    <div className={`mt-1.5 text-center text-[11px] leading-4 text-white/85 sm:text-xs ${flipped[i] ? "" : "invisible"}`}>
+                      <div className="truncate" title={c.name}>
+                        {c.name}
                       </div>
-                    )}
+                      <div className="truncate text-white/65">
+                        <b style={{ color: RARITY_INFO[rar].color }}>{rar}</b> {newFlags[i] ? "新卡" : `×${save.owned[c.id] ?? 1}`}
+                      </div>
+                    </div>
                   </div>
                 );
               })}
             </div>
           )}
 
-          <div className="relative mt-8 flex min-h-14 flex-wrap items-center justify-center gap-3">
-            {!busy && locked && need && (
-              <div className="text-center">
-                <button
-                  onClick={() => onUnlock(need)}
-                  disabled={save.points < unlockCost(need)}
-                  className="btn-primary flex items-center gap-2 rounded-full px-8 py-3.5 text-base font-black text-white"
-                >
-                  <Coins size={18} /> 用 {unlockCost(need)} pts 解鎖{themeName}
-                </button>
-                <p className="mt-3 text-xs text-white/65">
-                  解鎖一次，永久可用
-                  {save.points < unlockCost(need) && ` · 仲差 ${unlockCost(need) - save.points} pts`}
-                </p>
-              </div>
-            )}
-            {!busy && !locked && (
-              <div className="w-full">
-                <div className="mx-auto grid max-w-md grid-cols-3 gap-2 sm:gap-3">
-                  {DRAW_COUNTS.map((n) => {
-                    const multi = drawUnlock(n);
-                    const shut = multi !== null && !has(multi);
-                    const cost = shut ? unlockCost(multi) : drawCost(theme, n);
-                    const short = cost - save.points;
-                    return (
-                      <button
-                        key={n}
-                        data-draw={n}
-                        data-locked={shut}
-                        onClick={() => (shut ? onUnlock(multi) : open(n))}
-                        disabled={short > 0}
-                        className={`${n === 1 ? "btn-primary" : "btn-ghost"} rounded-2xl px-2 py-3 text-center text-white disabled:cursor-not-allowed disabled:opacity-55`}
-                      >
-                        <span className="flex items-center justify-center gap-1.5 text-base font-black">
-                          {shut ? <Lock size={15} /> : n === 1 ? <Package size={17} /> : <Layers size={17} />} {n} 抽
-                        </span>
-                        <span className={`mt-0.5 block text-xs font-bold ${shut ? "text-amber-200" : "text-white/85"}`}>
-                          {shut ? `${cost} pts 解鎖` : cost === 0 ? "免費" : `${cost} pts`}
-                        </span>
-                        {short > 0 && <span className="block text-[11px] text-white/80">仲差 {short}</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="mt-3 text-center text-xs text-white/65">
-                  {special ? special.tagline : `5 抽保底 ${guaranteeFor(5)} 或以上 · 10 抽保底 ${guaranteeFor(10)} 或以上`}
-                </p>
-                {phase === "done" && (
-                  <button onClick={onGoCollection} className="btn-ghost mx-auto mt-3 flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white/85">
-                    <Library size={16} /> 睇圖鑑
-                  </button>
-                )}
-              </div>
-            )}
-            {busy && canSkip && (
-              <button onClick={skipAnim} className="btn-ghost flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white/85">
-                <SkipForward size={15} /> 跳過
-              </button>
-            )}
-            {busy && !canSkip && (
-              <div className="flex items-center gap-2 text-sm font-bold text-white/65">
-                <Sparkles size={16} style={{ color: themeColor }} /> 開緊包…
-              </div>
-            )}
           </div>
-
-          {phase === "done" && <p className="relative mt-4 text-xs text-white/75">長按卡牌睇頻道詳情同熱門影片</p>}
           {phase === "done" && (
-            <p className="relative mt-3 text-xs font-bold text-pink-200">
-              {lastCost > 0 && `−${lastCost} pts · `}+{cards.length} pt{cards.length > 1 ? "s" : ""}
-              {newFlags.some(Boolean) && ` · 新卡 ${newFlags.filter(Boolean).length} 張`}
-            </p>
+            <div className="relative mt-4 flex gap-2">
+              <button onClick={() => setSharing(true)} className="btn-ghost flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white">
+                <Share2 size={16} /> 分享
+              </button>
+              <button onClick={onGoCollection} className="btn-ghost flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white/85">
+                <Library size={16} /> 睇圖鑑
+              </button>
+            </div>
           )}
         </div>
 
@@ -436,6 +468,7 @@ export default function PackScreen({ save, onCommit, onUnlock, onToggleSkip, onG
           </section>
         </aside>
       </div>
+      {actionBar}
     </div>
   );
 }
@@ -476,10 +509,11 @@ function PackArt({ theme, themeName, poolCount, count }: { theme: PackTheme; the
     <div className="absolute inset-0 flex flex-col items-center justify-between py-5 text-center">
       <div className="pack-zigzag top" />
       <div
-        className="font-serif-tc text-3xl font-black"
+        className="flex items-center gap-1.5 font-display text-xl"
         style={{ background: "linear-gradient(180deg,#ffd76a,#ff2e88 70%,#a02eff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
       >
-        港咭
+        <SpeakerMark className="w-6 text-amber-200" />
+        Kong-Card
       </div>
       <div className="pack-faces">
         {facesFor(theme).map((c) => (

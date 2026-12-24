@@ -1,4 +1,6 @@
-import { RARITIES, RARITY_INFO } from "../lib/gacha";
+import { RARITIES, RARITY_INFO, SPARE_VALUE } from "../lib/gacha";
+import { ACHIEVEMENTS } from "../lib/achievements";
+import { cloudReady } from "../lib/cloud";
 import { CHANNELS, TOTAL_CARDS } from "../data/channels";
 import { Info, Scale, ShieldAlert, Heart } from "lucide-react";
 
@@ -9,7 +11,7 @@ export default function About({ onReset }: { onReset: () => void }) {
   return (
     <div className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-16 pt-6">
       <h2 className="font-serif-tc mb-6 text-2xl font-black tracking-wider">
-        關於港咭 <span className="font-display text-xs tracking-[0.3em] text-white/45">ABOUT HK CARD</span>
+        關於 Kong-Card <span className="font-display text-xs tracking-[0.3em] text-white/45">ABOUT</span>
       </h2>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -57,11 +59,14 @@ export default function About({ onReset }: { onReset: () => void }) {
             <li><b>主題卡包</b>：動漫、生活旅行、知識財經等，每款 30 pts 解鎖一次，之後免費開。</li>
             <li><b>台灣包</b>：每抽 50 pts，每張 SR 或以上。<b>天王包</b>：每抽 100 pts，只出 SSR／UR。</li>
             <li><b>跳過動畫</b>：10 pts 解鎖，之後隨時開關。</li>
-            <li><b>圖鑑</b>：全部 {TOTAL_CARDS.toLocaleString()} 張，抽到先會顯示卡面。撳卡牌可以去頻道，同睇最多人睇嘅影片；開包結果長按卡牌都得。</li>
+            <li><b>圖鑑</b>：全部 {TOTAL_CARDS.toLocaleString()} 張，抽到先會顯示卡面。預設顯示已收集嘅卡，每次載入 50 張。撳卡牌可以去頻道，同睇最多人睇嘅影片；開包結果長按卡牌都得。</li>
+            <li><b>重複卡</b>：喺圖鑑換成點數，每張 {RARITIES.map((r) => `${r} ${SPARE_VALUE[r]}`).join("、")} pts。每款卡一定留返一張。</li>
+            <li><b>成就</b>：{ACHIEVEMENTS.length} 個，分銅、銀、金、白金、鑽石五級。儲齊套裝嘅成就有 10 至 300 pts 獎勵。</li>
+            {cloudReady && <li><b>帳戶</b>：唔登入都玩得。登入之後，其他裝置都可以打開同一個收藏。</li>}
           </ul>
           <button
             onClick={() => {
-              if (confirm("確定要清空圖鑑同所有記錄？此操作無法還原。")) onReset();
+              if (confirm("確定要清空圖鑑、點數、成就同所有記錄？如果已登入，帳戶入面嘅收藏都會一齊清空。此操作無法還原。")) onReset();
             }}
             className="btn-ghost mt-4 rounded-full px-4 py-2 text-xs font-bold text-white/70"
           >
@@ -76,7 +81,7 @@ export default function About({ onReset }: { onReset: () => void }) {
           <div className="grid gap-4 text-xs leading-relaxed text-white/60 md:grid-cols-2">
             <div>
               <p>
-                「港咭 HK CARD」係<b className="text-white/80">非官方粉絲創作</b>，同 YouTube、Google 以及所有頻道、藝人、公司一概冇任何關聯，亦唔涉及任何盈利、廣告或課金。
+                「Kong-Card」係<b className="text-white/80">非官方粉絲創作</b>，同 YouTube、Google 以及所有頻道、藝人、公司一概冇任何關聯，亦唔涉及任何盈利、廣告或課金。
               </p>
               <p className="mt-2">
                 收錄 {TOTAL_CARDS.toLocaleString()} 個頻道：香港 {HK_COUNT.toLocaleString()} 個、台灣 {(TOTAL_CARDS - HK_COUNT).toLocaleString()} 個。名稱、訂閱數、觀看數同簡介嚟自 YouTube 公開頻道頁，收集於 <b className="text-white/80">2026 年 12 月</b>；頻道名單亦參考 Wikidata 同添達 KOL 目錄。分類由程式按簡介判斷，可能有錯。
@@ -87,7 +92,7 @@ export default function About({ onReset }: { onReset: () => void }) {
                 卡框、卡背同卡包係本站設計。頻道頭像版權屬各頻道擁有人，只用嚟識別頻道。影片縮圖直接由 YouTube 載入。
               </p>
               <p className="mt-2">
-                收藏同點數只保存喺你嘅瀏覽器，唔會上傳。頻道持有人可以要求移除自己嘅卡。
+                {cloudReady ? "訪客嘅收藏同點數只保存喺瀏覽器。登入之後，收藏、點數同電郵會存喺 Google Firebase，只用嚟登入同步，可以隨時喺帳戶頁刪除。" : "收藏同點數只保存喺你嘅瀏覽器，唔會上傳。"}頻道持有人可以要求移除自己嘅卡。
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-pink-200">
                 <Heart size={12} /> 玩法概念致敬日本嘅「YouTuberガチャ」同各類集換式卡牌遊戲。

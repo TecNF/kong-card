@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { CATEGORIES, CARD_NO, REGION_NAME, TOTAL_CARDS, avatarUrl, type Channel } from "../data/channels";
+import { SpeakerMark } from "./Logo";
 import { RARITY_INFO, fmtWan, rarityOf, starsOf } from "../lib/gacha";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -49,7 +50,7 @@ const SPARKLE_POS = [
   { top: "36%", left: "70%", delay: "1s" },
 ];
 
-export function CardFront({ ch, isNew }: { ch: Channel; isNew?: boolean }) {
+export function CardFront({ ch, isNew, still }: { ch: Channel; isNew?: boolean; still?: boolean }) {
   const rar = rarityOf(ch.subs);
   const info = RARITY_INFO[rar];
   const cat = CATEGORIES[ch.cat];
@@ -59,7 +60,7 @@ export function CardFront({ ch, isNew }: { ch: Channel; isNew?: boolean }) {
   const popPct = Math.min(100, Math.round((Math.log10(Math.max(ch.subs, 1)) / 7) * 100));
 
   return (
-    <div className={`card r-${rar}`} style={{ ["--cat-c" as string]: cat.color }}>
+    <div className={`card r-${rar}${still ? " still" : ""}`} style={{ ["--cat-c" as string]: cat.color }}>
       {isNew && <div className="new-badge">NEW!</div>}
       <div className="card-frame">
         <div className="card-head">
@@ -78,7 +79,7 @@ export function CardFront({ ch, isNew }: { ch: Channel; isNew?: boolean }) {
           {rar === "UR" && <div className="holo holo-rainbow" />}
           {rar === "SSR" && <div className="holo holo-gold" />}
           {rar === "SR" && <div className="holo holo-soft" />}
-          {(rar === "SSR" || rar === "UR") &&
+          {!still && (rar === "SSR" || rar === "UR") &&
             SPARKLE_POS.map((p, i) => (
               <span
                 key={i}
@@ -110,7 +111,7 @@ export function CardFront({ ch, isNew }: { ch: Channel; isNew?: boolean }) {
           <span>
             No.{String(no).padStart(4, "0")}/{TOTAL_CARDS}
           </span>
-          <span className="card-handle">{ch.handle ? "@" + ch.handle : "HK CARD"}</span>
+          <span className="card-handle">{ch.handle ? "@" + ch.handle : "Kong-Card"}</span>
         </div>
       </div>
     </div>
@@ -121,8 +122,8 @@ export function CardBack() {
   return (
     <div className="card-back-face">
       <div className="card-back-logo">
-        <div className="big">港咭</div>
-        <div className="small">HK CARD</div>
+        <SpeakerMark className="mark" />
+        <div className="small">Kong-Card</div>
       </div>
     </div>
   );

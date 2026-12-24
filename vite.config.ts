@@ -8,6 +8,9 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Link previews need the full address. The GitHub workflow fills this in.
+process.env.VITE_SITE_URL = (process.env.VITE_SITE_URL ?? ".").replace(/\/+$/, "");
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), viteSingleFile()],
