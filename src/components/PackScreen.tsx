@@ -257,30 +257,8 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
       {sharing && <ShareDialog cards={cards} onClose={() => setSharing(false)} />}
       {flash && <div className="flash-overlay go" />}
 
-      <div className="mb-4 sm:hidden">
+      <div className="relative mx-auto mb-5 w-full max-w-md sm:mb-6">
         <PackPicker packs={packs} value={theme} points={save.points} disabled={busy} onPick={pick} />
-      </div>
-      <div className="mb-3 hidden flex-wrap items-center justify-center gap-2 sm:flex">
-        {THEMES.map((t) => {
-          const u = requiredUnlock(t.id);
-          const shut = u !== null && !has(u);
-          return (
-            <ThemeChip
-              key={t.id}
-              active={theme === t.id}
-              color={t.color}
-              label={t.name}
-              locked={shut}
-              sub={shut ? `${unlockCost(u)} pts 解鎖` : `${poolFor(t.id).length.toLocaleString()} 張`}
-              onClick={() => pick(t.id)}
-            />
-          );
-        })}
-      </div>
-      <div className="mb-6 hidden flex-wrap items-center justify-center gap-2 sm:flex">
-        {SPECIAL_PACKS.map((p) => (
-          <ThemeChip key={p.id} active={theme === p.id} color={p.color} label={p.name} sub={`每抽 ${p.costPerDraw} pts`} onClick={() => pick(p.id)} />
-        ))}
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -479,17 +457,6 @@ function HoldCard({ enabled, label, onHold, children }: { enabled: boolean; labe
     <div className="hold-card relative" role="button" aria-label={label} aria-disabled={!enabled} tabIndex={enabled ? 0 : -1} {...hold}>
       {children}
     </div>
-  );
-}
-
-function ThemeChip({ active, color, label, sub, locked, onClick }: { active: boolean; color: string; label: string; sub: string; locked?: boolean; onClick: () => void }) {
-  return (
-    <button onClick={onClick} aria-pressed={active} className={`chip rounded-full px-3.5 py-1.5 text-left ${active ? "active" : ""}`} style={{ ["--chip-c" as string]: color }}>
-      <span className="flex items-center gap-1 text-xs font-black leading-tight">
-        {locked && <Lock size={11} />} {label}
-      </span>
-      <span className="block text-[10px] text-white/60">{sub}</span>
-    </button>
   );
 }
 
