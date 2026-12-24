@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cache/
+.npm/
+.config/
+research/
+*.zip
+.DS_Store
