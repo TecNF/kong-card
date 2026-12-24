@@ -1,15 +1,81 @@
-# Kong-Card
+# Kong-Card · 港台 YouTuber 卡牌
 
-`npm install && npm run dev` runs the site; `npm run build` writes `dist/` (upload the whole folder, including `avatars/`).
+Unofficial fan-made card-collecting game with **4,346 Hong Kong and Taiwanese YouTube channels** (3,284 HK + 1,062 TW). Open packs, collect cards, earn points to unlock special packs and achievements, and optionally sync your collection across devices with a Firebase account.
 
-- `docs/ACCOUNTS-SETUP.md`: how to switch on sign-in and sync between devices (off until you do), restrict the public Firebase web API key, set up App Check, and resolve the secret-scanning alert
-- `src/lib/gacha.ts`: rarity thresholds, odds, unlock costs, special packs, points for duplicates
-- `src/lib/achievements.ts`: all achievements, their ranks and rewards
-- `src/lib/merge.ts`: how play on several devices is combined
-- `src/data/channels.json`: 4,346 channels (id, name, handle, category, region, subs, views, videos, description)
-- `public/videos/`: the four most-viewed videos per channel, in 64 small files
-- `public/avatars/`: one headshot per channel, named by channel ID
-- `public/share.png`: picture shown when the link is pasted into a chat
-- Remove a channel: delete its row in `channels.json` and its file in `public/avatars/`
-- `.github/workflows/deploy.yml`: publishes to GitHub Pages on every push to `main`
-- Custom domain or another host: build with `VITE_SITE_URL=https://your-address npm run build` so link previews work
+**Live site:** https://tecnf.github.io/kong-card/
+
+> 非官方粉絲創作 — not affiliated with YouTube, Google, or any featured channel, artist, or company. No ads, no payments, no tracking beyond Firebase Authentication when you choose to sign in.
+
+## Features
+
+- **5 rarity tiers** (N / R / SR / SSR / UR) based on subscriber count, with pity guarantees (R+ every 5 draws, SR+ every 10) — odds and thresholds in `src/lib/gacha.ts`
+- **Free base pack** (1 pt per card), permanent unlocks for 5-draw (10 pts), 10-draw (50 pts), anime skip (10 pts), themed packs (30 pts each), plus two premium packs charged per card (台灣包 50 pts, 天王包 100 pts)
+- **Collection**: card faces with channel avatars and top videos, channel links, favourites, and duplicate-to-points conversion
+- **Achievements**: 5 ranks (bronze → diamond), 10–300 pts rewards — `src/lib/achievements.ts`
+- **Optional accounts & cloud sync**: Google or Email/Password via Firebase Auth; saves are merged across devices with a 3-way merge (`src/lib/merge.ts`). The game works fully as a visitor without signing in.
+- **Card image sharing**: shareable images generated in the browser (`src/lib/shareImage.ts`)
+
+## Quick start
+
+Requires **Node 22** and npm (matching `.github/workflows/deploy.yml`).
+
+```bash
+npm install
+npm run dev       # local dev server on http://localhost:5173
+npm run build     # writes dist/ (single-file index.html + public/ assets)
+npm run preview   # serve the production build locally
+```
+
+To test accounts and sync locally without touching the live Firebase project:
+
+```bash
+VITE_FIREBASE_EMULATOR=1 npm run dev
+```
+
+This switches `src/lib/cloud.ts` to the Firebase Auth (9099) and Firestore (8085) emulators.
+
+## Configuration
+
+- `src/firebase.config.ts`: public Firebase web app config (`apiKey`, `authDomain`, `projectId`, `appId`). Leave `apiKey` or `projectId` empty to disable accounts and run in visitor-only mode.
+- `docs/ACCOUNTS-SETUP.md`: full setup guide — Firebase project, sign-in providers, authorized domains (`tecnf.github.io`), publishing `firestore.rules`, restricting the public API key, App Check, resolving the secret-scanning alert, and troubleshooting.
+- `VITE_SITE_URL`: used for link-preview URLs in `index.html`. The deploy workflow sets it automatically; for another host, run `VITE_SITE_URL=https://your-address npm run build`.
+- `VITE_FIREBASE_EMULATOR=1`: use local Firebase emulators (see above).
+
+## Security
+
+- **Firebase web API keys are public by design** — the browser bundle must include them to identify the project. Data is protected by `firestore.rules` (deny-by-default, each signed-in player can reach only `/saves/{uid}`), API and HTTP referrer restrictions in Google Cloud, and Firebase App Check, not by hiding the key. See `docs/ACCOUNTS-SETUP.md` §6.
+- `.github/secret_scanning.yml` ignores `src/firebase.config.ts` so secret scanning does not re-flag that public key; keep real secrets out of that file.
+- Dependency advisories are checked with `npm audit` (currently 0 vulnerabilities; Vite is pinned to 7.3.8 to fix the critical dev-server RCE GHSA-p4f5-76q4-ffq7). Because the dev server binds `0.0.0.0`, keep it patched.
+- See `SECURITY.md` for the security policy and how to report a vulnerability.
+
+## Repository layout
+
+| Path | What it contains |
+|---|---|
+| `src/App.tsx` | main UI, tabs, game state, visit tracking |
+| `src/components/` | pack screen, card faces, collection, ranking, achievements, about, account and share dialogs |
+| `src/lib/gacha.ts` | rarities, odds, packs, unlock costs, duplicate points, save format |
+| `src/lib/achievements.ts` | achievements, ranks and rewards |
+| `src/lib/merge.ts` | 3-way merge of local and cloud saves |
+| `src/lib/cloud.ts`, `src/lib/useCloud.ts` | Firebase Auth/Firestore SDK setup and sync loop |
+| `src/firebase.config.ts` | public Firebase web config (see Security above) |
+| `firestore.rules` | Firestore access rules — publish these in the Firebase console |
+| `src/data/channels.json` | 4,346 channels: id, name, handle, category, region, subs, views, videos, description |
+| `src/data/channels.ts`, `src/data/legacy.json` | channel loading and legacy save migration |
+| `public/avatars/` | one headshot per channel, named by channel ID |
+| `public/videos/` | the four most-viewed videos per channel, in 64 small JSON shards |
+| `public/share.png` | link-preview image |
+| `docs/ACCOUNTS-SETUP.md` | accounts, sync, API-key hardening and troubleshooting |
+| `SECURITY.md` | security policy |
+| `.github/workflows/deploy.yml` | publishes `dist/` to GitHub Pages on every push to `main` |
+| `.github/secret_scanning.yml` | secret-scanning exclusion for the public Firebase web config |
+
+## Content & deployment
+
+- **Remove a channel:** delete its row in `src/data/channels.json` and its file in `public/avatars/`.
+- **Deploy:** open a pull request to `main`; after merge, `.github/workflows/deploy.yml` runs `npm ci`, `npm run build`, and publishes `dist/` to GitHub Pages (`https://tecnf.github.io/kong-card/`).
+- **Roll back:** revert the merge commit on `main` (or set `apiKey: ""` in `src/firebase.config.ts` to turn accounts off without taking the site down). GitHub Pages republishes from `main` automatically.
+
+## Data & disclaimer
+
+Channel names, subscriber/view counts and descriptions come from public YouTube channel pages, collected in **December 2026**, with the channel list also referenced from Wikidata and the 添達 KOL directory; categories are inferred from descriptions and may be imperfect. Card frames, card backs and pack art are designed for this site; channel avatars remain the property of their owners and are used only to identify channels; video thumbnails load directly from YouTube. Channel owners may request removal of their card.

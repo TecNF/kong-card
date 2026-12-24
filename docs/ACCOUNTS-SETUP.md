@@ -80,6 +80,24 @@ What actually protects the project is the restrictions on that key plus your rul
 **Kill switch:** setting `apiKey` or `projectId` to `""` in `src/firebase.config.ts` turns accounts
 off and returns the site to visitor-only mode without deleting any local or cloud saves.
 
+## 7. Troubleshooting
+
+- **Blank page after deploying:** first check the deploy run in **Actions** — the workflow must pass
+  `npm ci`, `npm run build`, `upload-pages-artifact` and `deploy-pages`, and the Pages site status
+  must be `built`. Then open the browser's DevTools Console: a blank React screen means an uncaught
+  startup error or a JS file that failed to load. Check that the served `index.html` is the full
+  ~1.5 MB single-file bundle.
+- **Need to recover immediately:** use GitHub's **Revert** button on the merged PR, or set
+  `apiKey: ""` in `src/firebase.config.ts` as a kill switch. Both bring back the site without
+  deleting local or cloud saves; Pages republishes from `main` within a couple of minutes.
+- **`auth/unauthorized-domain` ("網站嘅登入設定未完成"):** add the exact host (for example
+  `tecnf.github.io`, no `https://` or path) under **Authentication > Settings > Authorized domains**.
+- **`permission-denied` ("帳戶資料庫未設定好"):** `firestore.rules` has not been published, or the
+  write does not match the per-uid `/saves/{uid}` rule. Re-publish the rules from `firestore.rules`.
+- **`auth/requires-recent-login` when deleting an account:** sign out, sign in again, then delete.
+- **Local development:** use `VITE_FIREBASE_EMULATOR=1 npm run dev` so tests do not write to the
+  live Firestore database.
+
 ## Good to know
 
 - **Free limits:** 50,000 reads and 20,000 writes a day, and 1 GiB stored. Each sync uses one read and up to one write.
