@@ -2,7 +2,7 @@
 
 `npm install && npm run dev` runs the site; `npm run build` writes `dist/` (upload the whole folder, including `avatars/`).
 
-- `docs/ACCOUNTS-SETUP.md`: how to switch on sign-in and sync between devices (off until you do)
+- `docs/ACCOUNTS-SETUP.md`: how to switch on sign-in and sync between devices (off until you do), restrict the public Firebase web API key, set up App Check, and resolve the secret-scanning alert
 - `src/lib/gacha.ts`: rarity thresholds, odds, unlock costs, special packs, points for duplicates
 - `src/lib/achievements.ts`: all achievements, their ranks and rewards
 - `src/lib/merge.ts`: how play on several devices is combined

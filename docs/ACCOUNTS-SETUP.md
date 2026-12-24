@@ -16,7 +16,8 @@ Menu names in the Firebase console change from time to time, so look for the clo
 2. In **Sign-in method**, enable **Google**, choose a support email, then **Save**.
 3. Enable **Email/Password** too, then **Save**. Leave "Email link" off.
 4. In **Settings > Authorized domains**, click **Add domain** and enter `YOUR-USERNAME.github.io`
-   (only the domain: no `https://` and no `/hk-card/`).
+   (only the domain: no `https://` and no `/hk-card/`). For this repository that is `tecnf.github.io`;
+   `localhost` is already there for local development.
 
 ## 3. Create the database
 
@@ -31,13 +32,53 @@ Menu names in the Firebase console change from time to time, so look for the clo
 1. Open **Project settings** (the gear icon). Under **Your apps**, click the web icon `</>`.
 2. Enter a nickname and register the app. You do not need Firebase Hosting.
 3. Copy `apiKey`, `authDomain`, `projectId` and `appId` into `src/firebase.config.ts`.
-   These four values are meant to be public, so committing them to GitHub is fine.
+   These four values are meant to be public, so committing them to GitHub is fine —
+   but the key still needs the restrictions in section 6 below.
 4. Commit and push. The round account button appears once the site has been republished.
 
 ## 5. Check it
 
 1. Sign in on your computer and draw a card. Wait until the account window says **已同步**.
 2. Sign in with the same account on your phone. The same cards should appear.
+
+## 6. Secure the public API key (and the security alert)
+
+`apiKey` in `src/firebase.config.ts` starts with `AIza`, so GitHub Secret Scanning and Google Cloud
+may report it as an exposed "Google API key". This is expected: a Firebase **web** API key is public
+by design and is shipped in the browser's JavaScript to every player. It only identifies the project;
+it does **not** grant access to data. Do not try to hide it in a `VITE_` environment variable
+(Vite still bundles it into the site) or rewrite git history to erase it.
+
+What actually protects the project is the restrictions on that key plus your rules:
+
+1. **Restrict the key in Google Cloud:** open **APIs & Services > Credentials** and edit the
+   `AIza…` browser key.
+   - **API restrictions:** choose **Restrict key** and allow only the Firebase APIs this site uses
+     (Identity Toolkit / Token Service, Firebase Installations, and Firestore/Datastore if your SDK
+     version requires it). Never leave it on **Don't restrict key**, and never include the
+     Generative Language / Gemini API — anyone with the key could bill those calls to you.
+   - **Application restrictions:** choose **HTTP referrers (websites)** and add
+     `https://tecnf.github.io/*` (or your own Pages domain) and `http://localhost:5173/*`.
+     Referrers can be spoofed by scripts outside a browser, so treat this as friction, not the
+     security boundary.
+2. **Check Authentication:** in **Authentication > Settings > Authorized domains**, keep only your
+   Pages domain and `localhost`; in **Sign-in method**, keep only the providers the site uses.
+3. **Publish the rules:** step 3 of this guide. `firestore.rules` is deny-by-default and allows
+   each signed-in player to reach only `/saves/{uid}`.
+4. **Turn on App Check:** in **Build > App Check**, register the web app with reCAPTCHA Enterprise
+   (or reCAPTCHA v3), then enforce it for Firestore (and Authentication where supported). This
+   stops scripts that copy the public key from calling your backend freely.
+5. **Close the alert:** after the restrictions are in place, resolve the GitHub secret-scanning
+   alert as **false positive / won't fix** with that reason. `.github/secret_scanning.yml` already
+   ignores `src/firebase.config.ts` so it will not fire again; keep real secrets out of that file
+   (the ignore also exempts it from push protection).
+6. **Rotate only if necessary:** if the key was unrestricted, used with other APIs, or you see
+   abuse, create a new restricted browser key, replace `apiKey` in `src/firebase.config.ts`,
+   redeploy, then disable and delete the old key. Rotating does not remove the old value from git
+   history — it just makes it stop working.
+
+**Kill switch:** setting `apiKey` or `projectId` to `""` in `src/firebase.config.ts` turns accounts
+off and returns the site to visitor-only mode without deleting any local or cloud saves.
 
 ## Good to know
 
