@@ -13,6 +13,8 @@ Unofficial fan-made card-collecting game with **4,346 Hong Kong and Taiwanese Yo
 - **Collection**: card faces with channel avatars and top videos, channel links, favourites, and duplicate-to-points conversion
 - **Achievements**: 5 ranks (bronze → diamond), 10–300 pts rewards — `src/lib/achievements.ts`
 - **Optional accounts & cloud sync**: Google or Email/Password via Firebase Auth; saves are merged across devices with a 3-way merge (`src/lib/merge.ts`). The game works fully as a visitor without signing in.
+- **Light / dark appearance**: sun/moon toggle in the header, or 關於 → 外觀設定 (深色 / 淺色 / 跟隨系統), remembered per device (`src/lib/theme.ts`). Page chrome flips; card and pack artwork stays dark in both themes by design.
+- **Weekly subscriber refresh**: a nightly GitHub Actions job updates 1/7 of channels via the YouTube Data API — see “Subscriber counts” under Configuration.
 - **Card image sharing**: shareable images generated in the browser (`src/lib/shareImage.ts`)
 
 ## Quick start
@@ -33,6 +35,12 @@ VITE_FIREBASE_EMULATOR=1 npm run dev
 ```
 
 This switches `src/lib/cloud.ts` to the Firebase Auth (9099) and Firestore (8085) emulators.
+
+### Subscriber counts
+
+`scripts/update-subs.mjs` refreshes subscriber/view/video counts in `src/data/channels.json` from the **YouTube Data API v3**. `.github/workflows/update-subs.yml` runs it nightly (03:23 HKT) on one shard — 1/7 of channels, ~621 — so every channel updates weekly. Cost: `channels.list` is 1 quota unit per call of up to 50 ids, i.e. ~13 units/night against the 10,000/day free quota, and GitHub Pages itself is static hosting, so there is no server load to worry about. (Scraping channel pages instead would mean 4,346 heavy page loads and likely rate-limiting — the API avoids that.) Rarity, stars and rankings derive from `subs` at load time, so refreshed counts flow through automatically. After committing new counts, the workflow dispatches `deploy.yml` (pushes made with `GITHUB_TOKEN` don't trigger workflows).
+
+One-time setup: in Google Cloud Console, enable **YouTube Data API v3**, create an API key restricted to that API, and add it as the repository Actions secret **`YOUTUBE_API_KEY`** (Settings → Secrets and variables → Actions). Never commit the key. Without the secret the nightly job skips itself with a notice. Manual runs: Actions → “Refresh subscriber counts” → Run workflow (`target`: `auto` / `all` / `0-6`, optional dry run). Locally: `YOUTUBE_API_KEY=… node scripts/update-subs.mjs --shard 0 --shards 7 [--dry-run]`.
 
 ## Configuration
 

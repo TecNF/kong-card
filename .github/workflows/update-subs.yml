@@ -1,0 +1,97 @@
+name: Refresh subscriber counts
+
+# Nightly, one shard (1/7 of channels) per run: every channel's subscriber,
+# view and video counts are refreshed once a week via the YouTube Data API
+# (~13 quota units/night; the free quota is 10,000/day). Runs on GitHub
+# Actions runners — GitHub Pages itself is static hosting, so this puts no
+# load on any server of ours. Requires the YOUTUBE_API_KEY repository secret.
+# See README "Subscriber counts".
+
+on:
+  schedule:
+    # 19:23 UTC = 03:23 Hong Kong time
+    - cron: "23 19 * * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Shard to update: auto (by weekday), all, or 0-6"
+        required: false
+        default: "auto"
+        type: string
+      dry_run:
+        description: "Fetch and report only, do not commit"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-subs
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - id: key
+        env:
+          YT: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -n "$YT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::YOUTUBE_API_KEY secret is not set — skipping. Add it under Settings > Secrets and variables > Actions (see README)."
+          fi
+
+      - id: shard
+        if: steps.key.outputs.present == 'true'
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          case "$TARGET" in
+            all) echo "args=--all" >> "$GITHUB_OUTPUT"; echo "label=all" >> "$GITHUB_OUTPUT" ;;
+            auto|"") n=$(( $(date -u +%s) / 86400 % 7 )); echo "args=--shard $n --shards 7" >> "$GITHUB_OUTPUT"; echo "label=$n/7" >> "$GITHUB_OUTPUT" ;;
+            *) echo "args=--shard $TARGET --shards 7" >> "$GITHUB_OUTPUT"; echo "label=$TARGET/7" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - if: steps.key.outputs.present == 'true'
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          ARGS: ${{ steps.shard.outputs.args }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY" = "true" ]; then
+            node scripts/update-subs.mjs $ARGS --dry-run
+          else
+            node scripts/update-subs.mjs $ARGS
+          fi
+
+      # Commits made with GITHUB_TOKEN do not trigger other workflows, so
+      # after pushing new data we dispatch the deploy workflow explicitly.
+      - id: commit
+        if: steps.key.outputs.present == 'true' && inputs.dry_run != true && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- src/data/channels.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No count changes tonight."
+          else
+            git add src/data/channels.json
+            git commit -m "chore(data): refresh subscriber counts (shard ${{ steps.shard.outputs.label }})"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
