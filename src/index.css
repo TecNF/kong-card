@@ -434,7 +434,12 @@ body {
 }
 
 /* flip mechanics */
-.flip-scene { perspective: 1400px; }
+/* container-type makes this the cqw reference for BOTH faces: the back
+   face has no .card ancestor, so without it its cqw units fall back to
+   viewport width and the back design changed size/cropping between
+   1-draw (wide card) and 5/10-draw (narrow per-row cards). The front's
+   own .card container stays the nearest one for front internals. */
+.flip-scene { perspective: 1400px; container-type: inline-size; }
 .flip-inner {
   position: relative;
   width: 100%;
