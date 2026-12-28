@@ -123,7 +123,7 @@ export function CardBack() {
     <div className="card-back-face">
       <div className="card-back-logo">
         <SpeakerMark className="mark" />
-        <div className="small">Kong-Card</div>
+        <div className="small">港卡</div>
       </div>
     </div>
   );
