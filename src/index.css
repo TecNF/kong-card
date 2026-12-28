@@ -438,24 +438,27 @@ body {
   filter: drop-shadow(0 0 1.8cqw rgba(255,46,136,.35));
 }
 .card-back-logo .small {
-  /* 港卡 wordmark under the speaker mark (Zen Dots has no CJK glyphs,
-     so Noto Sans TC carries the characters). */
+  /* 港卡 wordmark under the speaker mark. Noto Serif TC Black — the
+     traditional Hong Kong newspaper-headline serif (明報-style), which
+     gives the card back an old-school HK print feel. (Zen Dots has no
+     CJK glyphs; the previous sans fell back to Noto Sans TC.) */
   margin-top: 16cqw;
-  font-family: "Zen Dots", "Noto Sans TC", sans-serif;
-  font-size: 12cqw;
+  font-family: "Noto Serif TC", serif;
+  font-size: 13cqw;
   font-weight: 900;
   line-height: 1.15;
-  letter-spacing: 0.3em;
-  padding-left: 0.3em;
-  color: rgba(255,255,255,.92);
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  color: rgba(255,255,255,.94);
   text-shadow: 0 0 3cqw rgba(255,46,136,.45);
 }
 .card-back-logo .tiny {
   margin-top: 3cqw;
   font-family: "Zen Dots", sans-serif;
-  font-size: 3.4cqw;
-  letter-spacing: 0.55em;
-  padding-left: 0.55em;
+  font-size: 3.2cqw;
+  white-space: nowrap;
+  letter-spacing: 0.45em;
+  padding-left: 0.45em;
   color: rgba(255,255,255,.5);
 }
 
