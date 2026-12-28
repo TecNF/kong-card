@@ -115,7 +115,7 @@ export default function About({ onReset }: { onReset: () => void }) {
                 「Kong-Card」係<b className="text-ink-80">非官方粉絲創作</b>，同 YouTube、Google 以及所有頻道、藝人、公司一概冇任何關聯，亦唔涉及任何盈利、廣告或課金。
               </p>
               <p className="mt-2">
-                收錄 {TOTAL_CARDS.toLocaleString()} 個頻道：香港 {HK_COUNT.toLocaleString()} 個、台灣 {(TOTAL_CARDS - HK_COUNT).toLocaleString()} 個。名稱、訂閱數、觀看數同簡介嚟自 YouTube 公開頻道頁，收集於 <b className="text-ink-80">2026 年 12 月</b>，之後訂閱同觀看數每週分批更新；頻道名單亦參考 Wikidata 同添達 KOL 目錄。分類由程式按簡介判斷，可能有錯。
+                收錄 {TOTAL_CARDS.toLocaleString()} 個頻道：香港 {HK_COUNT.toLocaleString()} 個、台灣 {(TOTAL_CARDS - HK_COUNT).toLocaleString()} 個。名稱、訂閱數、觀看數同簡介嚟自 YouTube 公開頻道頁，收集於 <b className="text-ink-80">2026 年 12 月</b>；頻道名單亦參考 Wikidata 同添達 KOL 目錄。分類由程式按簡介判斷，可能有錯。
               </p>
             </div>
             <div>

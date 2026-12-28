@@ -199,7 +199,7 @@ export default function App() {
       </main>
 
       <footer className="relative z-10 border-t border-line-8 pt-6 pb-32 text-center text-[11px] leading-relaxed text-ink-35">
-        Kong-Card · 非官方粉絲創作，與 YouTube / Google 及各頻道無關 · 訂閱數為約數（每週更新）· {cloud.account ? "收藏已同步到你的帳戶" : "收藏記錄僅存於你的瀏覽器"}
+        Kong-Card · 非官方粉絲創作，與 YouTube / Google 及各頻道無關 · 訂閱數為約數（2026年12月）· {cloud.account ? "收藏已同步到你的帳戶" : "收藏記錄僅存於你的瀏覽器"}
       </footer>
       <AchievementToast
         save={save}
