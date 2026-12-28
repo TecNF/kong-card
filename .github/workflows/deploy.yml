@@ -27,8 +27,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # enablement: attempt to make sure Pages is published from this workflow.
+      # If the Pages source is set to "Deploy from a branch" instead (Settings
+      # → Pages → Source → GitHub Actions is the reliable fix), GitHub serves
+      # the raw repo-root index.html (/src/main.tsx cannot run) and every
+      # visitor gets a blank white page — that legacy deployment also
+      # overwrites this workflow's dist/ deployment minutes later.
       - id: pages
         uses: actions/configure-pages@v6
+        with:
+          enablement: true
       - run: npm run build
         env:
           VITE_SITE_URL: ${{ steps.pages.outputs.base_url }}

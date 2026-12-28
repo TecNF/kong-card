@@ -74,7 +74,8 @@ This switches `src/lib/cloud.ts` to the Firebase Auth (9099) and Firestore (8085
 
 - **Remove a channel:** delete its row in `src/data/channels.json` and its file in `public/avatars/`.
 - **Deploy:** open a pull request to `main`; after merge, `.github/workflows/deploy.yml` runs `npm ci`, `npm run build`, and publishes `dist/` to GitHub Pages (`https://tecnf.github.io/kong-card/`).
-- **Roll back:** revert the merge commit on `main` (or set `apiKey: ""` in `src/firebase.config.ts` to turn accounts off without taking the site down). GitHub Pages republishes from `main` automatically.
+- **Pages source must be “GitHub Actions”** (Settings → Pages → Build and deployment → Source), not “Deploy from a branch”. With the branch source, Pages serves the raw repo-root `index.html` — its `/src/main.tsx` script cannot run in a browser, so every visitor gets a blank white page, and the legacy branch deployment can overwrite the workflow's `dist/` deployment minutes later.
+- **Roll back:** revert the merge commit on `main` (the workflow then redeploys the reverted code), or set `apiKey: ""` in `src/firebase.config.ts` and push to turn accounts off without taking the site down.
 
 ## Data & disclaimer
 
