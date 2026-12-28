@@ -1,12 +1,79 @@
 @import "tailwindcss";
 
-/* ═══════════════ theme tokens ═══════════════ */
+/* ═══════════════ theme tokens ═══════════════
+   Dark is the default (:root); light overrides every chrome token.
+   Card/pack artwork below is intentionally dark in both themes — cards
+   are printed objects, only the page chrome around them flips.
+   Components use the @theme colors (text-ink, border-line, bg-wash,
+   bg-panel…) which Tailwind resolves through these variables.
+   Opacity steps are separate tokens (text-ink-65, border-line-10…):
+   Tailwind drops /opacity modifiers on var()-defined colors, so each
+   step bakes its alpha into the token, referencing the *-c triplets. */
 :root {
   --bg: #07060f;
-  --panel: #100d1f;
-  --line: rgba(255, 255, 255, 0.08);
+  --panel: #0d0a1c;
   --ink: #f2eefc;
+  --ink-c: 242 238 252;
   --dim: #9b93b8;
+  --line-c: 255 255 255;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.25);
+  --wash: rgba(255, 255, 255, 0.045);
+  --wash-strong: rgba(255, 255, 255, 0.12);
+  --scrim: rgba(4, 3, 10, 0.78);
+  --grid-line: rgba(255, 255, 255, 0.025);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f3f0fa;
+  --panel: #ffffff;
+  --ink: #1b1533;
+  --ink-c: 27 21 51;
+  --dim: #6f6890;
+  --line-c: 23 18 46;
+  --line: rgba(23, 18, 46, 0.12);
+  --line-strong: rgba(23, 18, 46, 0.28);
+  --wash: rgba(23, 18, 46, 0.045);
+  --wash-strong: rgba(23, 18, 46, 0.11);
+  --scrim: rgba(32, 25, 64, 0.45);
+  --grid-line: rgba(23, 18, 46, 0.05);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-line: rgb(var(--line-c));
+  --color-wash: var(--wash);
+  --color-wash-strong: var(--wash-strong);
+  --color-panel: var(--panel);
+  --color-ink-35: rgb(var(--ink-c) / 0.35);
+  --color-ink-40: rgb(var(--ink-c) / 0.4);
+  --color-ink-45: rgb(var(--ink-c) / 0.45);
+  --color-ink-50: rgb(var(--ink-c) / 0.5);
+  --color-ink-55: rgb(var(--ink-c) / 0.55);
+  --color-ink-60: rgb(var(--ink-c) / 0.6);
+  --color-ink-65: rgb(var(--ink-c) / 0.65);
+  --color-ink-70: rgb(var(--ink-c) / 0.7);
+  --color-ink-75: rgb(var(--ink-c) / 0.75);
+  --color-ink-80: rgb(var(--ink-c) / 0.8);
+  --color-ink-85: rgb(var(--ink-c) / 0.85);
+  --color-ink-90: rgb(var(--ink-c) / 0.9);
+  --color-line-6: rgb(var(--line-c) / 0.06);
+  --color-line-8: rgb(var(--line-c) / 0.08);
+  --color-line-10: rgb(var(--line-c) / 0.1);
+  --color-line-12: rgb(var(--line-c) / 0.12);
+  --color-line-15: rgb(var(--line-c) / 0.15);
+  --color-line-20: rgb(var(--line-c) / 0.2);
+}
+
+/* Translucent panel surfaces (header / action bar). Hand-written because
+   Tailwind drops the alpha when a --color-panel-85 token's value itself
+   references var(--panel); unlayered rules win over layered utilities. */
+.bg-panel-85 { background-color: color-mix(in srgb, var(--panel) 85%, transparent); }
+.bg-panel-95 { background-color: color-mix(in srgb, var(--panel) 95%, transparent); }
+
+:root {
   --neon-pink: #ff2e88;
   --neon-cyan: #2ee6ff;
   --neon-gold: #ffc845;
@@ -53,8 +120,8 @@ body {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%);
   z-index: 0;
@@ -564,10 +631,10 @@ body {
 
 .btn-ghost {
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--wash);
   transition: all 0.15s ease;
 }
-.btn-ghost:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255,255,255,.25); }
+.btn-ghost:hover { background: var(--wash-strong); border-color: var(--line-strong); }
 
 .link-yt {
   color: #ff5c9e;
@@ -575,9 +642,11 @@ body {
   border-bottom: 1px dashed rgba(255, 92, 158, 0.5);
 }
 .link-yt:hover { color: #ff9dc4; }
+:root[data-theme="light"] .link-yt { color: #db2777; }
+:root[data-theme="light"] .link-yt:hover { color: #be185d; }
 
 .modal-backdrop {
-  background: rgba(4, 3, 10, 0.78);
+  background: var(--scrim);
   backdrop-filter: blur(8px);
 }
 
@@ -648,3 +717,27 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .toast-in { animation: none; }
 }
+
+/* ═══════════════ light theme: accent text contrast ═══════════════
+   The pastel accent utilities (amber-200, pink-300…) are readable on the
+   dark background but wash out on white, so map them to their 600/700
+   siblings. Unlayered rules beat Tailwind's layered utilities. */
+:root[data-theme="light"] .text-amber-100 { color: #92400e; }
+:root[data-theme="light"] .text-amber-200 { color: #b45309; }
+:root[data-theme="light"] .text-amber-300 { color: #b45309; }
+:root[data-theme="light"] .text-pink-100 { color: #9d174d; }
+:root[data-theme="light"] .text-pink-200 { color: #be185d; }
+:root[data-theme="light"] .text-pink-300 { color: #db2777; }
+:root[data-theme="light"] .text-cyan-300 { color: #0e7490; }
+:root[data-theme="light"] .text-sky-300 { color: #0369a1; }
+:root[data-theme="light"] .text-purple-300 { color: #7c3aed; }
+:root[data-theme="light"] .text-emerald-200 { color: #065f46; }
+:root[data-theme="light"] .text-emerald-300 { color: #047857; }
+:root[data-theme="light"] .hover\:text-pink-200:hover { color: #be185d; }
+:root[data-theme="light"] .hover\:text-pink-300:hover { color: #db2777; }
+:root[data-theme="light"] .hover\:text-amber-200:hover { color: #b45309; }
+:root[data-theme="light"] .hover\:text-emerald-300:hover { color: #047857; }
+/* pale amber borders/chips on white */
+:root[data-theme="light"] .border-amber-300\/30 { border-color: rgba(180, 83, 9, 0.35); }
+:root[data-theme="light"] .border-amber-300\/25 { border-color: rgba(180, 83, 9, 0.3); }
+:root[data-theme="light"] .border-amber-300\/50 { border-color: rgba(180, 83, 9, 0.45); }

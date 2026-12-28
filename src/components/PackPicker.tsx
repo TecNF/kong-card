@@ -84,11 +84,11 @@ export default function PackPicker({ packs, value, points, disabled, onPick }: {
 
   const menu = (
     <>
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 py-2 pl-5 pr-2 sm:px-4">
+      <div className="flex items-center justify-between gap-3 border-b border-line-10 py-2 pl-5 pr-2 sm:px-4">
         <h2 className="text-base font-black">揀卡包</h2>
         <span className="flex items-center gap-1">
           <span className="text-sm font-bold text-amber-200">{points} pts</span>
-          <button onClick={close} aria-label="關閉" className="grid h-11 w-11 place-items-center rounded-full text-white/85 hover:bg-white/10">
+          <button onClick={close} aria-label="關閉" className="grid h-11 w-11 place-items-center rounded-full text-ink-85 hover:bg-wash-strong">
             <X size={20} />
           </button>
         </span>
@@ -107,15 +107,15 @@ export default function PackPicker({ packs, value, points, disabled, onPick }: {
         aria-expanded={open}
         aria-controls={open ? MENU_ID : undefined}
         aria-label={`揀卡包，而家係${current.name}`}
-        className="flex w-full items-center gap-3 rounded-2xl border bg-white/[0.05] px-3 py-2.5 text-left hover:bg-white/[0.09] disabled:opacity-60"
+        className="flex w-full items-center gap-3 rounded-2xl border bg-wash px-3 py-2.5 text-left hover:bg-wash-strong disabled:opacity-60"
         style={{ borderColor: `${current.color}99` }}
       >
         <Face pack={current} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-black">{current.name}</span>
-          <span className="block text-xs text-white/70">{status(current)}</span>
+          <span className="block text-xs text-ink-70">{status(current)}</span>
         </span>
-        <span className="flex items-center gap-1 text-sm font-bold text-white/85">
+        <span className="flex items-center gap-1 text-sm font-bold text-ink-85">
           轉包 <ChevronDown size={18} className={open ? "rotate-180 transition-transform" : "transition-transform"} />
         </span>
       </button>
@@ -127,7 +127,7 @@ export default function PackPicker({ packs, value, points, disabled, onPick }: {
           role="dialog"
           aria-modal="false"
           aria-label="揀卡包"
-          className="absolute inset-x-0 top-full z-[60] mt-2 overflow-hidden rounded-2xl border border-white/15 bg-[#0d0a1c] shadow-2xl shadow-black/60"
+          className="absolute inset-x-0 top-full z-[60] mt-2 overflow-hidden rounded-2xl border border-line-15 bg-panel shadow-2xl shadow-black/60"
         >
           {menu}
         </div>
@@ -143,7 +143,7 @@ export default function PackPicker({ packs, value, points, disabled, onPick }: {
               aria-modal="true"
               aria-label="揀卡包"
               tabIndex={-1}
-              className="sheet-in flex max-h-[82dvh] w-full flex-col rounded-t-3xl border-t border-white/15 bg-[#0d0a1c] outline-none"
+              className="sheet-in flex max-h-[82dvh] w-full flex-col rounded-t-3xl border-t border-line-15 bg-panel outline-none"
               onClick={(e) => e.stopPropagation()}
             >
               {menu}
@@ -181,22 +181,22 @@ function PackList({ packs, value, points, onPick }: { packs: PackOption[]; value
     <div className="overflow-y-auto overscroll-contain px-3 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-h-[min(70dvh,460px)] sm:pb-3">
       {groups.map((g) => (
         <section key={g.title} className="mb-3">
-          <h3 className="px-2 pb-1 text-xs font-bold text-white/65">{g.title}</h3>
+          <h3 className="px-2 pb-1 text-xs font-bold text-ink-65">{g.title}</h3>
           <ul>
             {g.items.map((p) => (
               <li key={p.id}>
                 <button
                   onClick={() => onPick(p.id)}
                   aria-current={p.id === value}
-                  className={`flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-white/[0.08] active:bg-white/10 ${p.id === value ? "bg-white/[0.08]" : ""}`}
+                  className={`flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-wash-strong active:bg-wash-strong ${p.id === value ? "bg-wash-strong" : ""}`}
                 >
                   <Face pack={p} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-black">{p.name}</span>
-                    <span className="block text-xs text-white/65">{p.count.toLocaleString()} 張</span>
+                    <span className="block text-xs text-ink-65">{p.count.toLocaleString()} 張</span>
                   </span>
                   {p.unlock && (
-                    <span className={`flex items-center gap-1 text-sm font-bold ${points >= p.unlock ? "text-amber-200" : "text-white/65"}`}>
+                    <span className={`flex items-center gap-1 text-sm font-bold ${points >= p.unlock ? "text-amber-200" : "text-ink-65"}`}>
                       <Lock size={13} /> {p.unlock} pts
                     </span>
                   )}

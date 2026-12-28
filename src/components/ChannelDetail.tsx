@@ -57,7 +57,7 @@ export default function ChannelDetail({ ch, onClose }: { ch: Channel; onClose: (
         aria-modal="true"
         aria-label={ch.name}
         tabIndex={-1}
-        className="rise-in relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-3xl border border-white/12 bg-[#0d0a1c] p-5 outline-none sm:p-6"
+        className="rise-in relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-3xl border border-line-12 bg-panel p-5 outline-none sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button onClick={onClose} aria-label="關閉" className="absolute right-3 top-3 z-10 rounded-full bg-black/60 p-2.5 text-white hover:bg-white/20">
@@ -76,7 +76,7 @@ export default function ChannelDetail({ ch, onClose }: { ch: Channel; onClose: (
                 <span className="font-bold" style={{ color: CATEGORIES[ch.cat].color }}>
                   {REGION_NAME[ch.region]} · {CATEGORIES[ch.cat].name}
                 </span>
-                <span className="text-white/55">
+                <span className="text-ink-55">
                   No.{String(CARD_NO[ch.id]).padStart(4, "0")}/{TOTAL_CARDS}
                 </span>
               </div>
@@ -87,7 +87,7 @@ export default function ChannelDetail({ ch, onClose }: { ch: Channel; onClose: (
               onClick={() => count("videos")}
               target="_blank"
               rel="noreferrer noopener"
-              className="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-black text-white no-underline"
+              className="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-black text-ink no-underline"
             >
               <ExternalLink size={16} /> 去 YouTube 睇頻道
             </a>
@@ -96,7 +96,7 @@ export default function ChannelDetail({ ch, onClose }: { ch: Channel; onClose: (
                 <button
                   onClick={() => toggleFav(ch.id)}
                   aria-pressed={fav}
-                  className={`flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-bold ${fav ? "border-pink-400 bg-pink-500/20 text-pink-100" : "border-white/20 text-white/90"}`}
+                  className={`flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-bold ${fav ? "border-pink-400 bg-pink-500/20 text-pink-100" : "border-line-20 text-ink-90"}`}
                 >
                   <Heart size={16} fill={fav ? "currentColor" : "none"} /> {fav ? "已加入最愛" : "加入最愛"}
                 </button>
@@ -109,15 +109,15 @@ export default function ChannelDetail({ ch, onClose }: { ch: Channel; onClose: (
             </div>
             <dl className="grid grid-cols-3 gap-2">
               {facts.map(([k, v]) => (
-                <div key={k} className="min-w-0 rounded-xl border border-white/8 bg-white/[0.04] px-3 py-2">
-                  <dt className="text-[11px] text-white/60">{k}</dt>
-                  <dd className="truncate text-sm font-black text-white/90" title={v}>
+                <div key={k} className="min-w-0 rounded-xl border border-line-8 bg-wash px-3 py-2">
+                  <dt className="text-[11px] text-ink-60">{k}</dt>
+                  <dd className="truncate text-sm font-black text-ink-90" title={v}>
                     {v}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="text-sm leading-relaxed text-white/80 [overflow-wrap:anywhere]">{ch.desc}</p>
+            <p className="text-sm leading-relaxed text-ink-80 [overflow-wrap:anywhere]">{ch.desc}</p>
           </div>
         </div>
         <TopVideos key={ch.id} ch={ch} />
@@ -144,17 +144,17 @@ function TopVideos({ ch }: { ch: Channel }) {
   }, [ch.id]);
 
   return (
-    <section className="mt-6 border-t border-white/10 pt-5">
-      <h4 className="mb-3 text-sm font-black text-white/90">最多人睇嘅影片</h4>
-      {failed && <p className="text-sm text-white/65">影片資料載入唔到，可以直接去頻道睇。</p>}
-      {videos?.length === 0 && <p className="text-sm text-white/65">呢個頻道暫時冇公開影片資料。</p>}
+    <section className="mt-6 border-t border-line-10 pt-5">
+      <h4 className="mb-3 text-sm font-black text-ink-90">最多人睇嘅影片</h4>
+      {failed && <p className="text-sm text-ink-65">影片資料載入唔到，可以直接去頻道睇。</p>}
+      {videos?.length === 0 && <p className="text-sm text-ink-65">呢個頻道暫時冇公開影片資料。</p>}
       {!failed && videos?.length !== 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {videos
             ? videos.map((v) => (
                 <li key={v.id} className="min-w-0">
-                  <a href={videoUrl(v)} onClick={() => count("videos")} target="_blank" rel="noreferrer noopener" className="group block text-white no-underline" title={v.title}>
-                    <span className="relative block aspect-video overflow-hidden rounded-xl bg-white/10">
+                  <a href={videoUrl(v)} onClick={() => count("videos")} target="_blank" rel="noreferrer noopener" className="group block text-ink no-underline" title={v.title}>
+                    <span className="relative block aspect-video overflow-hidden rounded-xl bg-wash-strong">
                       <img
                         src={thumbUrl(v)}
                         alt=""
@@ -170,11 +170,11 @@ function TopVideos({ ch }: { ch: Channel }) {
                       {v.short && <span className="absolute left-1.5 top-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-bold">Shorts</span>}
                     </span>
                     <span className="mt-1.5 line-clamp-2 text-xs font-bold leading-snug [overflow-wrap:anywhere] group-hover:text-pink-200">{v.title}</span>
-                    <span className="mt-0.5 block text-[11px] text-white/65">{fmtWan(v.views)} 次觀看</span>
+                    <span className="mt-0.5 block text-[11px] text-ink-65">{fmtWan(v.views)} 次觀看</span>
                   </a>
                 </li>
               ))
-            : [0, 1, 2, 3].map((i) => <li key={i} className="aspect-video rounded-xl bg-white/[0.06]" />)}
+            : [0, 1, 2, 3].map((i) => <li key={i} className="aspect-video rounded-xl bg-wash-strong" />)}
         </ul>
       )}
     </section>

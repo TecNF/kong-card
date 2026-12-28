@@ -15,9 +15,9 @@ export default function Ranking({ save }: { save: SaveData }) {
     <div className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-16 pt-6">
       <div className="mb-5">
         <h2 className="font-serif-tc text-2xl font-black tracking-wider">
-          訂閱排行榜 <span className="font-display text-xs tracking-[0.3em] text-white/45">RANKING</span>
+          訂閱排行榜 <span className="font-display text-xs tracking-[0.3em] text-ink-45">RANKING</span>
         </h2>
-        <p className="mt-1 text-xs text-white/55">
+        <p className="mt-1 text-xs text-ink-55">
           {REGION_NAME[region]} {list.length.toLocaleString()} 個收錄頻道，按訂閱人數排序（2026年12月）
         </p>
         <div className="mt-3 flex gap-2">
@@ -37,7 +37,7 @@ export default function Ranking({ save }: { save: SaveData }) {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10">
+      <div className="overflow-hidden rounded-2xl border border-line-10">
         {list.slice(0, limit).map((c, i) => (
           <RankRow key={c.id} ch={c} rank={i + 1} owned={!!save.owned[c.id]} copies={save.owned[c.id] ?? 0} />
         ))}
@@ -59,10 +59,10 @@ function RankRow({ ch, rank, owned, copies }: { ch: Channel; rank: number; owned
   const pct = Math.round((ch.subs / MAX_SUBS) * 100);
   return (
     <div
-      className="flex items-center gap-3 border-b border-white/6 bg-white/[0.02] px-4 py-2.5 transition-colors last:border-b-0 hover:bg-white/[0.06]"
+      className="flex items-center gap-3 border-b border-line-6 bg-wash px-4 py-2.5 transition-colors last:border-b-0 hover:bg-wash-strong"
       style={{ opacity: owned ? 1 : 0.72 }}
     >
-      <span className={`w-9 shrink-0 text-right font-display text-sm ${rank <= 3 ? "text-amber-300" : "text-white/40"}`}>
+      <span className={`w-9 shrink-0 text-right font-display text-sm ${rank <= 3 ? "text-amber-300" : "text-ink-40"}`}>
         {rank <= 3 ? <Trophy size={15} className="ml-auto mb-0.5 text-amber-300" /> : null}
         {rank}
       </span>
@@ -77,11 +77,11 @@ function RankRow({ ch, rank, owned, copies }: { ch: Channel; rank: number; owned
           {ch.name}
           {copies > 1 && <span className="ml-1.5 rounded-full bg-pink-500/25 px-1.5 text-[10px] font-black text-pink-200">×{copies}</span>}
         </div>
-        <div className="mt-1 h-1 w-full max-w-64 overflow-hidden rounded-full bg-white/8">
+        <div className="mt-1 h-1 w-full max-w-64 overflow-hidden rounded-full bg-wash-strong">
           <div className="h-full rounded-full" style={{ width: `${Math.max(pct, 1.5)}%`, background: `linear-gradient(90deg, ${cat.color}, ${RARITY_INFO[rar].color})` }} />
         </div>
       </div>
-      <span className="hidden w-16 shrink-0 text-center text-[11px] text-white/40 sm:block">{cat.name}</span>
+      <span className="hidden w-16 shrink-0 text-center text-[11px] text-ink-40 sm:block">{cat.name}</span>
       <span className="w-20 shrink-0 text-right font-display text-xs" style={{ color: RARITY_INFO[rar].color }}>
         {fmtWan(ch.subs)}
       </span>
@@ -89,7 +89,7 @@ function RankRow({ ch, rank, owned, copies }: { ch: Channel; rank: number; owned
         href={channelUrl(ch)}
         target="_blank"
         rel="noreferrer noopener"
-        className="shrink-0 rounded-full p-1.5 text-white/40 hover:bg-white/10 hover:text-pink-300"
+        className="shrink-0 rounded-full p-1.5 text-ink-40 hover:bg-wash-strong hover:text-pink-300"
         title="去 YouTube"
       >
         <ExternalLink size={14} />

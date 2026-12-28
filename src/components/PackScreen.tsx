@@ -206,14 +206,14 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
           : `5 抽保底 ${guaranteeFor(5)} 或以上 · 10 抽保底 ${guaranteeFor(10)} 或以上`;
 
   const actionBar = createPortal(
-    <div className="action-bar fixed inset-x-0 bottom-0 z-40 border-t border-white/12 bg-[#0a0816]/95 px-3 pt-2">
-      <p className={`h-5 truncate text-center text-xs leading-5 ${phase === "done" ? "font-bold text-pink-200" : "text-white/75"}`}>{note}</p>
+    <div className="action-bar fixed inset-x-0 bottom-0 z-40 border-t border-line-12 bg-panel-95 px-3 pt-2">
+      <p className={`h-5 truncate text-center text-xs leading-5 ${phase === "done" ? "font-bold text-pink-200" : "text-ink-75"}`}>{note}</p>
       <div className="mx-auto mt-1 grid h-16 max-w-md grid-cols-3 gap-2 sm:gap-3">
         {locked && need ? (
           <button
             onClick={() => onUnlock(need)}
             disabled={save.points < unlockCost(need)}
-            className="btn-primary col-span-3 flex items-center justify-center gap-2 rounded-2xl text-base font-black text-white"
+            className="btn-primary col-span-3 flex items-center justify-center gap-2 rounded-2xl text-base font-black text-ink"
           >
             <Coins size={18} /> 用 {unlockCost(need)} pts 解鎖{themeName}
           </button>
@@ -230,7 +230,7 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
                 data-locked={shut}
                 onClick={() => (active ? skipAnim() : shut ? onUnlock(multi) : open(n))}
                 disabled={busy ? !(active && canSkip) : cost > save.points}
-                className={`${n === 1 ? "btn-primary" : "btn-ghost"} h-16 overflow-hidden rounded-2xl px-1 text-center text-white disabled:cursor-not-allowed disabled:opacity-55`}
+                className={`${n === 1 ? "btn-primary" : "btn-ghost"} h-16 overflow-hidden rounded-2xl px-1 text-center text-ink disabled:cursor-not-allowed disabled:opacity-55`}
               >
                 <span className="flex h-6 items-center justify-center gap-1.5 whitespace-nowrap text-base font-black">
                   {active ? (
@@ -239,7 +239,7 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
                     <>{shut ? <Lock size={15} /> : n === 1 ? <Package size={17} /> : <Layers size={17} />} {n} 抽</>
                   )}
                 </span>
-                <span className={`block h-4 whitespace-nowrap text-xs font-bold leading-4 ${shut ? "text-amber-200" : "text-white/85"}`}>
+                <span className={`block h-4 whitespace-nowrap text-xs font-bold leading-4 ${shut ? "text-amber-200" : "text-ink-85"}`}>
                   {shut ? `${cost} pts 解鎖` : cost === 0 ? "免費" : `${cost.toLocaleString()} pts`}
                 </span>
               </button>
@@ -262,13 +262,13 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div ref={stage} className="relative flex min-h-[440px] scroll-mt-[104px] flex-col sm:scroll-mt-20 items-center rounded-3xl sm:min-h-[560px] border border-white/10 bg-white/[0.02] p-4 sm:p-6">
+        <div ref={stage} className="relative flex min-h-[440px] scroll-mt-[104px] flex-col sm:scroll-mt-20 items-center rounded-3xl sm:min-h-[560px] border border-line-10 bg-wash p-4 sm:p-6">
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
             <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full opacity-30 blur-3xl transition-colors duration-700" style={{ background: themeColor }} />
           </div>
 
           <div className="relative mb-3 flex w-full items-center justify-between gap-2">
-            <span className="text-xs text-white/70">{phase === "done" ? "長按卡牌睇詳情" : ""}</span>
+            <span className="text-xs text-ink-70">{phase === "done" ? "長按卡牌睇詳情" : ""}</span>
             <PerRowControl value={perRow} onChange={onPerRow} />
           </div>
           <div className="relative flex w-full flex-1 flex-col items-center justify-center">
@@ -316,11 +316,11 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
                       </div>
                     </HoldCard>
                     {/* always two lines, so nothing shifts when the names appear */}
-                    <div className={`mt-1.5 text-center text-[11px] leading-4 text-white/85 sm:text-xs ${flipped[i] ? "" : "invisible"}`}>
+                    <div className={`mt-1.5 text-center text-[11px] leading-4 text-ink-85 sm:text-xs ${flipped[i] ? "" : "invisible"}`}>
                       <div className="truncate" title={c.name}>
                         {c.name}
                       </div>
-                      <div className="truncate text-white/65">
+                      <div className="truncate text-ink-65">
                         <b style={{ color: RARITY_INFO[rar].color }}>{rar}</b> {newFlags[i] ? "新卡" : `×${save.owned[c.id] ?? 1}`}
                       </div>
                     </div>
@@ -333,10 +333,10 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
           </div>
           {phase === "done" && (
             <div className="relative mt-4 flex gap-2">
-              <button onClick={() => setSharing(true)} className="btn-ghost flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white">
+              <button onClick={() => setSharing(true)} className="btn-ghost flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-ink">
                 <Share2 size={16} /> 分享
               </button>
-              <button onClick={onGoCollection} className="btn-ghost flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white/85">
+              <button onClick={onGoCollection} className="btn-ghost flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-ink-85">
                 <Library size={16} /> 睇圖鑑
               </button>
             </div>
@@ -353,37 +353,37 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
                 {save.points} <span className="text-xs">pts</span>
               </span>
             </div>
-            <p className="mt-1 text-xs text-white/60">每抽一張卡得 1 pt</p>
+            <p className="mt-1 text-xs text-ink-60">每抽一張卡得 1 pt</p>
             <div className="mt-4">
               {canSkip ? (
                 <button
                   role="switch"
                   aria-checked={fast}
                   onClick={onToggleSkip}
-                  className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left ${fast ? "border-emerald-400/60 bg-emerald-400/10" : "border-white/15 bg-white/[0.04]"}`}
+                  className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left ${fast ? "border-emerald-400/60 bg-emerald-400/10" : "border-line-15 bg-wash"}`}
                 >
-                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${fast ? "bg-emerald-400 text-black" : "bg-white/20 text-white/60"}`}>
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${fast ? "bg-emerald-400 text-black" : "bg-wash-strong text-ink-60"}`}>
                     <SkipForward size={17} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-black">跳過動畫</span>
-                    <span className="block text-[11px] text-white/65">{fast ? "每次直接睇結果" : "會播放開包動畫"}</span>
+                    <span className="block text-[11px] text-ink-65">{fast ? "每次直接睇結果" : "會播放開包動畫"}</span>
                   </span>
-                  <span className={`text-xs font-black ${fast ? "text-emerald-300" : "text-white/60"}`}>{fast ? "已開啟" : "已關閉"}</span>
+                  <span className={`text-xs font-black ${fast ? "text-emerald-300" : "text-ink-60"}`}>{fast ? "已開啟" : "已關閉"}</span>
                 </button>
               ) : (
-                <div className="flex items-center gap-3 rounded-xl border border-white/15 px-3 py-2.5">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-white/50">
+                <div className="flex items-center gap-3 rounded-xl border border-line-15 px-3 py-2.5">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-wash-strong text-ink-50">
                     <Lock size={15} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-black">跳過動畫</span>
-                    <span className="block text-[11px] text-white/65">解鎖後隨時開關</span>
+                    <span className="block text-[11px] text-ink-65">解鎖後隨時開關</span>
                   </span>
                   <button
                     onClick={() => onUnlock("skip")}
                     disabled={save.points < unlockCost("skip")}
-                    className="shrink-0 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-black text-black hover:bg-amber-200 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/55"
+                    className="shrink-0 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-black text-black hover:bg-amber-200 disabled:cursor-not-allowed disabled:bg-wash-strong disabled:text-ink-55"
                     aria-label={`用 ${unlockCost("skip")} pts 解鎖跳過動畫`}
                   >
                     {unlockCost("skip")} pts
@@ -393,10 +393,10 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
             </div>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <h2 className="mb-3 flex items-center justify-between text-sm font-black text-white/85">
+          <section className="rounded-2xl border border-line-10 bg-wash p-5">
+            <h2 className="mb-3 flex items-center justify-between text-sm font-black text-ink-85">
               <span>{themeName}機率</span>
-              <span className="text-xs font-bold text-white/55">{poolCount.toLocaleString()} 張</span>
+              <span className="text-xs font-bold text-ink-55">{poolCount.toLocaleString()} 張</span>
             </h2>
             <div className="space-y-1.5">
               {[...odds].reverse().map((o) => (
@@ -404,25 +404,25 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
                   <span className="w-9 rounded px-1 text-center font-black text-black" style={{ background: RARITY_INFO[o.rarity].color }}>
                     {o.rarity}
                   </span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-wash-strong">
                     <div className="h-full rounded-full" style={{ width: `${o.pct}%`, background: RARITY_INFO[o.rarity].color }} />
                   </div>
-                  <span className="w-12 text-right text-white/75">{o.pct ? `${o.pct.toFixed(1)}%` : "—"}</span>
-                  <span className="w-14 text-right text-white/55">{o.count.toLocaleString()} 張</span>
+                  <span className="w-12 text-right text-ink-75">{o.pct ? `${o.pct.toFixed(1)}%` : "—"}</span>
+                  <span className="w-14 text-right text-ink-55">{o.count.toLocaleString()} 張</span>
                 </div>
               ))}
             </div>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <h2 className="mb-2 flex items-center justify-between text-sm font-black text-white/85">
+          <section className="rounded-2xl border border-line-10 bg-wash p-5">
+            <h2 className="mb-2 flex items-center justify-between text-sm font-black text-ink-85">
               <span>收藏進度</span>
               <span className="font-display text-xs text-pink-300">{completionPct(save)}%</span>
             </h2>
-            <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
+            <div className="h-2.5 overflow-hidden rounded-full bg-wash-strong">
               <div className="h-full rounded-full bg-pink-500 transition-all duration-700" style={{ width: `${completionPct(save)}%` }} />
             </div>
-            <p className="mt-3 text-xs text-white/65">
+            <p className="mt-3 text-xs text-ink-65">
               已收 {uniqueOwned(save).toLocaleString()} 款 · 累計抽咗 {save.draws.toLocaleString()} 次
             </p>
             {save.history.length > 0 && (
@@ -488,8 +488,8 @@ function PackArt({ theme, themeName, poolCount, count }: { theme: PackTheme; the
         ))}
       </div>
       <div>
-        <div className="text-base font-black text-white">{themeName}</div>
-        <div className="mt-0.5 text-[11px] text-white/70">
+        <div className="text-base font-black text-ink">{themeName}</div>
+        <div className="mt-0.5 text-[11px] text-ink-70">
           {poolCount.toLocaleString()} 款 · 每次 {count} 張
         </div>
       </div>

@@ -31,11 +31,11 @@ export default function Modal({ title, onClose, children, wide }: { title: strin
         aria-label={title}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className={`sheet-in flex max-h-[90dvh] w-full flex-col rounded-t-3xl border-t border-white/15 bg-[#0d0a1c] outline-none sm:rounded-3xl sm:border ${wide ? "sm:max-w-lg" : "sm:max-w-sm"}`}
+        className={`sheet-in flex max-h-[90dvh] w-full flex-col rounded-t-3xl border-t border-line-15 bg-panel outline-none sm:rounded-3xl sm:border ${wide ? "sm:max-w-lg" : "sm:max-w-sm"}`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 py-1.5 pl-5 pr-2">
+        <div className="flex items-center justify-between gap-3 border-b border-line-10 py-1.5 pl-5 pr-2">
           <h2 className="text-base font-black">{title}</h2>
-          <button onClick={onClose} aria-label="關閉" className="grid h-11 w-11 place-items-center rounded-full text-white/85 hover:bg-white/10">
+          <button onClick={onClose} aria-label="關閉" className="grid h-11 w-11 place-items-center rounded-full text-ink-85 hover:bg-wash-strong">
             <X size={20} />
           </button>
         </div>

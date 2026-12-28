@@ -119,8 +119,8 @@ export default function Collection({ save, perRow, onPerRow }: Props) {
       {/* header */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-serif-tc text-2xl font-black tracking-wider">圖鑑 <span className="font-display text-xs tracking-[0.3em] text-white/45">COLLECTION</span></h2>
-          <p className="mt-1 text-xs text-white/55">
+          <h2 className="font-serif-tc text-2xl font-black tracking-wider">圖鑑 <span className="font-display text-xs tracking-[0.3em] text-ink-45">COLLECTION</span></h2>
+          <p className="mt-1 text-xs text-ink-55">
             已收集 <b className="text-pink-300">{Object.keys(save.owned).length}</b> / {TOTAL_CARDS} 張（{completionPct(save)}%）· 點擊卡片睇詳情
           </p>
         </div>
@@ -138,7 +138,7 @@ export default function Collection({ save, perRow, onPerRow }: Props) {
       {spare.cards > 0 && (
         <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/[0.06] px-4 py-2.5">
           <p className="text-sm">
-            <b>{spare.cards.toLocaleString()} 張重複卡</b> <span className="whitespace-nowrap text-white/75">可以換 {spare.points.toLocaleString()} pts</span>
+            <b>{spare.cards.toLocaleString()} 張重複卡</b> <span className="whitespace-nowrap text-ink-75">可以換 {spare.points.toLocaleString()} pts</span>
           </p>
           <button onClick={() => setTrading(true)} className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-amber-300 px-4 text-sm font-black text-black hover:bg-amber-200">
             <Coins size={15} /> 換點數
@@ -146,9 +146,9 @@ export default function Collection({ save, perRow, onPerRow }: Props) {
         </div>
       )}
 
-      <div className="mb-3 grid grid-cols-4 gap-1 rounded-full border border-white/15 p-1 sm:max-w-md">
+      <div className="mb-3 grid grid-cols-4 gap-1 rounded-full border border-line-15 p-1 sm:max-w-md">
         {VIEWS.map(([k, label]) => (
-          <button key={k} onClick={() => setView(k)} aria-pressed={view === k} className={`h-10 rounded-full text-sm font-black ${view === k ? "bg-pink-500/30 text-white" : "text-white/75 hover:text-white"}`}>
+          <button key={k} onClick={() => setView(k)} aria-pressed={view === k} className={`h-10 rounded-full text-sm font-black ${view === k ? "bg-pink-500/30 text-ink" : "text-ink-75 hover:text-ink"}`}>
             {label}
           </button>
         ))}
@@ -156,25 +156,25 @@ export default function Collection({ save, perRow, onPerRow }: Props) {
 
       <div className="mb-3 flex gap-2">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
-          <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/60" />
+          <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-60" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             aria-label="搜尋頻道"
             placeholder="搜尋頻道"
-            className="h-11 w-full rounded-full border border-white/15 bg-white/[0.05] pl-10 pr-3 text-base outline-none placeholder:text-white/55 focus:border-pink-400 sm:text-sm"
+            className="h-11 w-full rounded-full border border-line-15 bg-wash pl-10 pr-3 text-base outline-none placeholder:text-ink-55 focus:border-pink-400 sm:text-sm"
           />
         </div>
-        <button onClick={() => setFiltering(true)} aria-haspopup="dialog" className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-bold sm:hidden ${active ? "border-pink-400 bg-pink-500/20" : "border-white/15"}`}>
+        <button onClick={() => setFiltering(true)} aria-haspopup="dialog" className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-bold sm:hidden ${active ? "border-pink-400 bg-pink-500/20" : "border-line-15"}`}>
           <SlidersHorizontal size={16} /> 篩選{active ? ` ${active}` : ""}
         </button>
       </div>
       <div className="mb-4 hidden space-y-2.5 sm:block">{filters}</div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-xs text-white/75">
+        <label className="flex items-center gap-2 text-xs text-ink-75">
           {list.length.toLocaleString()} 張
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="排序" className="h-10 rounded-full border border-white/15 bg-[#14102a] px-3 text-sm font-bold text-white">
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="排序" className="h-10 rounded-full border border-line-15 bg-panel px-3 text-sm font-bold text-ink">
             {SORTS.map(([k, label]) => (
               <option key={k} value={k}>{label}</option>
             ))}
@@ -195,7 +195,7 @@ export default function Collection({ save, perRow, onPerRow }: Props) {
         </div>
       )}
       {list.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-white/15 py-16 text-center text-sm text-white/45">
+        <div className="rounded-2xl border border-dashed border-line-15 py-16 text-center text-sm text-ink-45">
           {view === "owned" && Object.keys(save.owned).length === 0 ? "你仲未有卡 · 去「開包」抽第一張啦" : view === "fav" && !active && !q ? "撳入卡牌再撳「加入最愛」，就會喺呢度見到" : "冇符合條件嘅卡 · 調整下篩選啦"}
         </div>
       )}
@@ -205,20 +205,20 @@ export default function Collection({ save, perRow, onPerRow }: Props) {
           <div className="filter-sheet space-y-5">{filters}</div>
           <div className="mt-6 flex gap-2">
             <button onClick={clear} disabled={!active} className="btn-ghost h-12 flex-1 rounded-xl text-sm font-bold disabled:opacity-50">清除</button>
-            <button onClick={() => setFiltering(false)} className="btn-primary h-12 flex-[2] rounded-xl text-base font-black text-white">睇 {list.length.toLocaleString()} 張</button>
+            <button onClick={() => setFiltering(false)} className="btn-primary h-12 flex-[2] rounded-xl text-base font-black text-ink">睇 {list.length.toLocaleString()} 張</button>
           </div>
         </Modal>
       )}
       {trading && (
         <Modal title="重複卡換點數" onClose={() => setTrading(false)}>
-          <p className="text-sm leading-relaxed text-white/85">
+          <p className="text-sm leading-relaxed text-ink-85">
             將 <b>{spare.cards.toLocaleString()} 張</b>重複卡換成 <b className="text-amber-200">{spare.points.toLocaleString()} pts</b>。每款卡都會留返一張，圖鑑唔會少咗。
           </p>
           <ul className="mt-4 grid grid-cols-5 gap-1.5 text-center">
             {RARITIES.slice().reverse().map((r) => (
-              <li key={r} className="rounded-xl border border-white/12 py-2">
+              <li key={r} className="rounded-xl border border-line-12 py-2">
                 <b className="block text-sm" style={{ color: RARITY_INFO[r].color }}>{r}</b>
-                <span className="text-xs text-white/80">{SPARE_VALUE[r]} pts</span>
+                <span className="text-xs text-ink-80">{SPARE_VALUE[r]} pts</span>
               </li>
             ))}
           </ul>
@@ -229,7 +229,7 @@ export default function Collection({ save, perRow, onPerRow }: Props) {
                 trade();
                 setTrading(false);
               }}
-              className="btn-primary h-12 flex-[2] rounded-xl text-base font-black text-white"
+              className="btn-primary h-12 flex-[2] rounded-xl text-base font-black text-ink"
             >
               換 {spare.points.toLocaleString()} pts
             </button>

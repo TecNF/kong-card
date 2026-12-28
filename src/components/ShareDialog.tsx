@@ -39,12 +39,12 @@ export default function ShareDialog({ cards, onClose }: { cards: Channel[]; onCl
 
   return (
     <Modal title="分享抽卡結果" onClose={onClose}>
-      <div className="mx-auto grid aspect-[4/5] max-h-[56dvh] place-items-center overflow-hidden rounded-2xl border border-white/12 bg-white/[0.04]">
-        {pic ? <img src={pic.url} alt="抽卡結果圖片" className="h-full w-full object-contain" /> : <p className="text-sm text-white/75">{failed ? "整唔到圖片，請再試。" : "整緊圖片…"}</p>}
+      <div className="mx-auto grid aspect-[4/5] max-h-[56dvh] place-items-center overflow-hidden rounded-2xl border border-line-12 bg-wash">
+        {pic ? <img src={pic.url} alt="抽卡結果圖片" className="h-full w-full object-contain" /> : <p className="text-sm text-ink-75">{failed ? "整唔到圖片，請再試。" : "整緊圖片…"}</p>}
       </div>
       <div className="mt-4 flex gap-2">
         {canShare && (
-          <button onClick={share} className="btn-primary flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-base font-black text-white">
+          <button onClick={share} className="btn-primary flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-base font-black text-ink">
             <Share2 size={18} /> 分享
           </button>
         )}
@@ -53,7 +53,7 @@ export default function ShareDialog({ cards, onClose }: { cards: Channel[]; onCl
           download="kong-card.png"
           aria-disabled={!pic}
           onClick={() => pic && count("shares")}
-          className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-base font-black text-white ${canShare ? "btn-ghost" : "btn-primary"} ${pic ? "" : "pointer-events-none opacity-50"}`}
+          className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-base font-black text-ink ${canShare ? "btn-ghost" : "btn-primary"} ${pic ? "" : "pointer-events-none opacity-50"}`}
         >
           <Download size={18} /> 下載
         </a>
