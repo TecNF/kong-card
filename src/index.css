@@ -184,6 +184,12 @@ body {
   padding: 1.2cqw 2cqw;
 }
 .card-name {
+  /* Serif TC Black: HK newspaper-headline feel, matching the 港卡
+     wordmark. Colour is fixed light — the frame is a dark printed
+     card in BOTH themes, so it must never follow the page ink token
+     (in light mode that rendered the name dark-on-dark). */
+  font-family: "Noto Serif TC", serif;
+  color: #f2eefc;
   font-weight: 900;
   font-size: 4.6cqw;
   line-height: 1.15;
@@ -195,7 +201,9 @@ body {
 }
 .card-alt {
   font-size: 2.6cqw;
-  color: var(--dim);
+  /* fixed muted tone for the always-dark card frame (not var(--dim),
+     which turns dark in light theme) */
+  color: #9b93b8;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -381,7 +389,7 @@ body {
   justify-content: space-between;
   align-items: center;
   font-size: 2.5cqw;
-  color: var(--dim);
+  color: #9b93b8;
   font-family: "Zen Dots", monospace;
 }
 .stars { white-space: nowrap; color: var(--neon-gold); font-size: 3.4cqw; letter-spacing: 0.15cqw; text-shadow: 0 0 1.5cqw rgba(255,200,69,.7); }
@@ -393,7 +401,9 @@ body {
   border-radius: 4.5cqw;
   overflow: hidden;
   background:
-    radial-gradient(90% 60% at 50% 20%, rgba(255, 46, 136, 0.25), transparent 60%),
+    /* pack theme colour threads pack → back → burst, so the opening
+       animation and the result read as one design (set on .flip-scene) */
+    radial-gradient(90% 60% at 50% 20%, color-mix(in srgb, var(--pack-c, #ff2e88) 32%, transparent), transparent 60%),
     radial-gradient(80% 60% at 50% 90%, rgba(46, 230, 255, 0.18), transparent 60%),
     linear-gradient(160deg, #171231, #0a0817 60%);
   box-shadow: 0 0 0 0.45cqw #2c2450, 0 1.5cqw 4cqw rgba(0,0,0,.55);
@@ -428,14 +438,14 @@ body {
   width: 40cqw;
   height: 40cqw;
   border-radius: 50%;
-  border: 0.35cqw solid rgba(255,46,136,.32);
-  box-shadow: inset 0 0 3cqw rgba(255,46,136,.08);
+  border: 0.35cqw solid color-mix(in srgb, var(--pack-c, #ff2e88) 45%, transparent);
+  box-shadow: inset 0 0 3cqw color-mix(in srgb, var(--pack-c, #ff2e88) 12%, transparent);
 }
 .card-back-logo .mark {
   display: block;
   width: 21cqw;
   color: #ff5fa2;
-  filter: drop-shadow(0 0 1.8cqw rgba(255,46,136,.35));
+  filter: drop-shadow(0 0 1.8cqw color-mix(in srgb, var(--pack-c, #ff2e88) 45%, transparent));
 }
 .card-back-logo .small {
   /* 港卡 wordmark under the speaker mark. Noto Serif TC Black — the
@@ -450,7 +460,7 @@ body {
   letter-spacing: 0.32em;
   padding-left: 0.32em;
   color: rgba(255,255,255,.94);
-  text-shadow: 0 0 3cqw rgba(255,46,136,.45);
+  text-shadow: 0 0 3cqw color-mix(in srgb, var(--pack-c, #ff2e88) 50%, transparent);
 }
 .card-back-logo .tiny {
   margin-top: 3cqw;
@@ -712,6 +722,33 @@ body {
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
 }
 .pack.locked .pack-faces { filter: grayscale(1) brightness(0.4); }
+
+/* Pack name plate — same pill structure in both themes (dark colours
+   here; the light override below only recolours it). */
+.pack-name {
+  display: inline-block;
+  padding: 0.35em 1.1em 0.45em;
+  border-radius: 999px;
+  background: rgba(8, 6, 20, 0.45);
+  border: 1.5px solid color-mix(in srgb, var(--pack-c, #ff2e88) 55%, transparent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Result-page channel name: same Serif TC voice as the card front and
+   the 港卡 wordmark, so pack → back → front → result share one type
+   system in both themes. */
+.result-name {
+  font-family: "Noto Serif TC", serif;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+/* Rarity label under result cards: rarity colours are pastel-tuned
+   for dark backgrounds; deepen them on light surfaces. */
+:root[data-theme="light"] .rar-txt[data-rar="N"] { color: #5b6b82 !important; }
+:root[data-theme="light"] .rar-txt[data-rar="R"] { color: #0369a1 !important; }
+:root[data-theme="light"] .rar-txt[data-rar="SR"] { color: #7c3aed !important; }
+:root[data-theme="light"] .rar-txt[data-rar="SSR"] { color: #b45309 !important; }
+:root[data-theme="light"] .rar-txt[data-rar="UR"] { color: #be185d !important; }
 
 /* Light theme pack redesign: the pack stops being a dark slab. Its
    surface becomes a soft white tint of the pack's theme colour, the
