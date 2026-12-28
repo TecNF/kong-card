@@ -479,7 +479,7 @@ function PackArt({ theme, themeName, poolCount, count }: { theme: PackTheme; the
         className="pack-brand flex items-center gap-1.5 font-display text-xl"
         style={{ background: "linear-gradient(180deg,#ffd76a,#ff2e88 70%,#a02eff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
       >
-        <SpeakerMark className="w-6 text-amber-200" />
+        <SpeakerMark className="pack-brand-icon w-6" />
         Kong-Card
       </div>
       <div className="pack-faces">
@@ -488,8 +488,8 @@ function PackArt({ theme, themeName, poolCount, count }: { theme: PackTheme; the
         ))}
       </div>
       <div>
-        <div className="pack-name text-base font-black text-ink">{themeName}</div>
-        <div className="mt-0.5 text-[11px] text-ink-70">
+        <div className="pack-name text-base font-black text-white">{themeName}</div>
+        <div className="mt-0.5 text-[11px] text-white/70">
           {poolCount.toLocaleString()} 款 · 每次 {count} 張
         </div>
       </div>
