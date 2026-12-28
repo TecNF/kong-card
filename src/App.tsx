@@ -29,6 +29,34 @@ const TABS: { id: Tab; label: string; icon: typeof Layers }[] = [
   { id: "about", label: "關於", icon: Info },
 ];
 
+/* TEMPORARY preview picker for card-back designs — remove before merge:
+   the winning variant gets folded into the base card-back CSS. */
+function BackPicker() {
+  const [back, setBack] = useState(() => {
+    try { return localStorage.getItem("hkcard.back.v1") ?? "a"; } catch { return "a"; }
+  });
+  useEffect(() => {
+    document.documentElement.dataset.back = back;
+    try { localStorage.setItem("hkcard.back.v1", back); } catch { /* ignore */ }
+  }, [back]);
+  const opts = [["a", "A 經典"], ["b", "B 霓虹"], ["c", "C 燙金"]] as const;
+  return (
+    <div className="fixed bottom-3 right-3 z-[90] flex items-center gap-1 rounded-full border border-line-20 bg-panel/90 p-1 shadow-2xl backdrop-blur">
+      <span className="px-1.5 text-[10px] font-bold text-ink-55">卡背</span>
+      {opts.map(([v, label]) => (
+        <button
+          key={v}
+          onClick={() => setBack(v)}
+          aria-pressed={back === v}
+          className={`rounded-full px-2.5 py-1 text-[11px] font-black ${back === v ? "bg-pink-500 text-white" : "text-ink-70 hover:bg-wash-strong"}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function App() {
   const theme = useThemeState();
   const [tab, setTab] = useState<Tab>("draw");
@@ -207,6 +235,7 @@ export default function App() {
         onOpen={() => setTab("achievements")}
       />
       {dialog && <AccountDialog cloud={cloud} save={save} leaving={dialog === "leaving"} onClose={closeDialog} />}
+      <BackPicker />
     </div>
     </GameContext.Provider>
     </ThemeContext.Provider>

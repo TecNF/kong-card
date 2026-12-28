@@ -405,32 +405,124 @@ body {
   position: absolute;
   inset: 3cqw;
   border-radius: 3cqw;
-  border: 0.4cqw dashed rgba(255,255,255,.22);
-  background-image: radial-gradient(rgba(255,255,255,.08) 0.4cqw, transparent 0.4cqw);
+  border: 0.35cqw solid rgba(255,255,255,.22);
+  background-image: radial-gradient(rgba(255,255,255,.05) 0.4cqw, transparent 0.4cqw);
   background-size: 5cqw 5cqw;
 }
 .card-back-logo {
   position: relative;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 58cqw;
+  padding-top: 13cqw;
+}
+/* medallion ring around the speaker mark (design A) */
+.card-back-logo::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56cqw;
+  height: 56cqw;
+  border-radius: 50%;
+  border: 0.45cqw solid color-mix(in srgb, #ff2e88 60%, transparent);
+  box-shadow: 0 0 4cqw rgba(255,46,136,.35), inset 0 0 4cqw rgba(255,46,136,.15);
 }
 .card-back-logo .mark {
   display: block;
-  width: 30cqw;
-  margin: 0 auto 2.5cqw;
+  width: 32cqw;
   color: #ff5fa2;
   filter: drop-shadow(0 0 3cqw rgba(255,46,136,.5));
 }
 .card-back-logo .small {
   /* 港卡 wordmark under the speaker mark (Zen Dots has no CJK glyphs,
      so Noto Sans TC carries the characters). */
+  margin-top: 20cqw;
   font-family: "Zen Dots", "Noto Sans TC", sans-serif;
-  font-size: 12cqw;
+  font-size: 13cqw;
   font-weight: 900;
   line-height: 1.15;
   letter-spacing: 0.3em;
   padding-left: 0.3em;
   color: rgba(255,255,255,.92);
   text-shadow: 0 0 3cqw rgba(255,46,136,.45);
+}
+.card-back-logo .tiny {
+  margin-top: 3cqw;
+  font-family: "Zen Dots", sans-serif;
+  font-size: 3.4cqw;
+  letter-spacing: 0.55em;
+  padding-left: 0.55em;
+  color: rgba(255,255,255,.5);
+}
+
+/* ── card-back alternates, switched live by the preview picker
+   (<html data-back="b|c">; temporary — the winner gets folded into the
+   base rules above and this block is removed before merge) ── */
+/* B: bold neon */
+:root[data-back="b"] .card-back-face {
+  background:
+    radial-gradient(90% 60% at 15% 10%, rgba(255,46,136,.5), transparent 60%),
+    radial-gradient(85% 65% at 88% 92%, rgba(46,230,255,.45), transparent 62%),
+    radial-gradient(70% 50% at 50% 55%, rgba(139,92,246,.4), transparent 65%),
+    linear-gradient(150deg, #2a0a3d, #0a1030 65%);
+}
+:root[data-back="b"] .card-back-face::before {
+  border-color: rgba(255,255,255,.55);
+  box-shadow: 0 0 3cqw rgba(46,230,255,.35);
+}
+:root[data-back="b"] .card-back-logo { padding-top: 4cqw; }
+:root[data-back="b"] .card-back-logo::before { display: none; }
+:root[data-back="b"] .card-back-logo .mark {
+  width: 46cqw;
+  color: #fff;
+  filter: drop-shadow(0 0 3.5cqw rgba(46,230,255,.8)) drop-shadow(0 0 6cqw rgba(255,46,136,.55));
+}
+:root[data-back="b"] .card-back-logo .small {
+  margin-top: 8cqw;
+  font-size: 17cqw;
+  transform: skewX(-6deg);
+  background: linear-gradient(92deg, #ff2e88, #ffc845 50%, #2ee6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+:root[data-back="b"] .card-back-logo .tiny { color: rgba(125,240,255,.8); }
+
+/* C: luxury gold, minimal */
+:root[data-back="c"] .card-back-face {
+  background:
+    radial-gradient(80% 55% at 50% 38%, rgba(212,175,55,.14), transparent 65%),
+    linear-gradient(165deg, #141118, #0c0a12 60%);
+  box-shadow: 0 0 0 0.45cqw #3a3120, 0 1.5cqw 4cqw rgba(0,0,0,.55), inset 0 0 0 1.6cqw #0c0a12, inset 0 0 0 1.85cqw rgba(212,175,55,.45);
+}
+:root[data-back="c"] .card-back-face::before {
+  border-color: rgba(212,175,55,.8);
+  background-image: none;
+}
+:root[data-back="c"] .card-back-logo { padding-top: 2cqw; }
+:root[data-back="c"] .card-back-logo::before { display: none; }
+:root[data-back="c"] .card-back-logo .mark {
+  width: 24cqw;
+  color: #d4af37;
+  filter: none;
+}
+:root[data-back="c"] .card-back-logo .small {
+  margin-top: 9cqw;
+  font-family: "Noto Serif TC", serif;
+  font-size: 13cqw;
+  letter-spacing: 0.45em;
+  padding-left: 0.45em;
+  color: #e6c96a;
+  text-shadow: none;
+}
+:root[data-back="c"] .card-back-logo .tiny {
+  color: rgba(212,175,55,.65);
+  letter-spacing: 0.7em;
+  padding-left: 0.7em;
 }
 
 /* flip mechanics */
