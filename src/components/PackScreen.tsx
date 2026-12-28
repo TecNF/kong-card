@@ -476,7 +476,7 @@ function PackArt({ theme, themeName, poolCount, count }: { theme: PackTheme; the
     <div className="absolute inset-0 flex flex-col items-center justify-between py-5 text-center">
       <div className="pack-zigzag top" />
       <div
-        className="flex items-center gap-1.5 font-display text-xl"
+        className="pack-brand flex items-center gap-1.5 font-display text-xl"
         style={{ background: "linear-gradient(180deg,#ffd76a,#ff2e88 70%,#a02eff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
       >
         <SpeakerMark className="w-6 text-amber-200" />
@@ -488,7 +488,7 @@ function PackArt({ theme, themeName, poolCount, count }: { theme: PackTheme; the
         ))}
       </div>
       <div>
-        <div className="text-base font-black text-ink">{themeName}</div>
+        <div className="pack-name text-base font-black text-ink">{themeName}</div>
         <div className="mt-0.5 text-[11px] text-ink-70">
           {poolCount.toLocaleString()} 款 · 每次 {count} 張
         </div>
