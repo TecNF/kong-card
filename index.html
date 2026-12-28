@@ -1,8 +1,27 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07060f" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f0fa" />
+    <script>
+      // Apply the saved/system theme before first paint (no flash). Mirrors
+      // src/lib/theme.ts: key hkcard.theme.v1 holds dark | light | system.
+      try {
+        var p = localStorage.getItem("hkcard.theme.v1");
+        var t =
+          p === "light" || p === "dark"
+            ? p
+            : window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        document.documentElement.dataset.theme = t;
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
     <meta name="description" content="Kong-Card：免費開卡包隨機抽出 4,346 個香港同台灣 YouTuber，儲點數解鎖特別卡包同成就，登入可跨裝置同步收藏。非官方粉絲創作。" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%logo.svg" />
     <link rel="apple-touch-icon" href="%BASE_URL%logo-180.png" />
@@ -31,10 +50,10 @@
       <!-- Shown until React mounts (and if the bundle ever fails to load, so
            visitors never land on a blank white page). Replaced on mount. -->
       <div
-        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;background:#07060f;color:#f2eefc;font-family:'Noto Sans TC','PingFang HK','Microsoft JhengHei',sans-serif;text-align:center;padding:1.5rem"
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;background:var(--bg,#07060f);color:var(--ink,#f2eefc);font-family:'Noto Sans TC','PingFang HK','Microsoft JhengHei',sans-serif;text-align:center;padding:1.5rem"
       >
         <div style="font-size:1.25rem;font-weight:900">Kong-Card · 港台 YouTuber 卡牌</div>
-        <div style="font-size:.875rem;color:#9b93b8">載入中…如果等候太耐仍未見內容，請重新整理頁面。</div>
+        <div style="font-size:.875rem;color:var(--dim,#9b93b8)">載入中…如果等候太耐仍未見內容，請重新整理頁面。</div>
       </div>
     </div>
     <noscript>

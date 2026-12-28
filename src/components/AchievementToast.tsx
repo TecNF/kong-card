@@ -35,14 +35,14 @@ export default function AchievementToast({ save, hold, onOpen }: { save: SaveDat
           setQueue([]);
           onOpen();
         }}
-        className="toast-in pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border bg-[#15102a] p-3 text-left shadow-2xl sm:w-80"
+        className="toast-in pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border bg-panel p-3 text-left shadow-2xl sm:w-80"
         style={{ borderColor: RANKS[a.rank].color }}
       >
         <Medal a={a} on size={46} />
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-bold" style={{ color: RANKS[a.rank].color }}>{RANKS[a.rank].name}成就達成</span>
           <span className="block truncate text-base font-black">{a.name}</span>
-          <span className="block truncate text-xs text-white/80">
+          <span className="block truncate text-xs text-ink-80">
             {all.length > 1 ? `仲有另外 ${all.length - 1} 個成就` : a.desc}
             {pts ? ` · +${pts} pts` : ""}
           </span>

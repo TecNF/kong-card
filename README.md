@@ -13,6 +13,7 @@ Unofficial fan-made card-collecting game with **4,346 Hong Kong and Taiwanese Yo
 - **Collection**: card faces with channel avatars and top videos, channel links, favourites, and duplicate-to-points conversion
 - **Achievements**: 5 ranks (bronze → diamond), 10–300 pts rewards — `src/lib/achievements.ts`
 - **Optional accounts & cloud sync**: Google or Email/Password via Firebase Auth; saves are merged across devices with a 3-way merge (`src/lib/merge.ts`). The game works fully as a visitor without signing in.
+- **Light / dark appearance**: sun/moon toggle in the header, or 關於 → 外觀設定 (深色 / 淺色 / 跟隨系統), remembered per device (`src/lib/theme.ts`). Page chrome flips; card and pack artwork stays dark in both themes by design.
 - **Card image sharing**: shareable images generated in the browser (`src/lib/shareImage.ts`)
 
 ## Quick start

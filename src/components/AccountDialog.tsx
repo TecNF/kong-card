@@ -12,7 +12,7 @@ export default function AccountDialog({ cloud, save, leaving, onClose }: { cloud
   return (
     <Modal title={signedIn ? "我的帳戶" : leaving ? "走之前，儲存收藏？" : "登入同步收藏"} onClose={onClose}>
       {!cloudReady ? (
-        <p className="text-sm leading-relaxed text-white/80">
+        <p className="text-sm leading-relaxed text-ink-80">
           帳戶功能未啟用。網站管理員完成 <b>docs/ACCOUNTS-SETUP.md</b> 嘅步驟之後，玩家就可以喺呢度登入。訪客睇唔到呢個按鈕，只有開發預覽會顯示。
         </p>
       ) : signedIn ? (
@@ -24,7 +24,7 @@ export default function AccountDialog({ cloud, save, leaving, onClose }: { cloud
   );
 }
 
-const field = "h-12 w-full rounded-xl border border-white/20 bg-white/[0.06] px-3.5 text-base outline-none placeholder:text-white/50 focus:border-pink-400";
+const field = "h-12 w-full rounded-xl border border-line-20 bg-wash-strong px-3.5 text-base outline-none placeholder:text-ink-50 focus:border-pink-400";
 
 function SignIn({ save, leaving, onClose }: { save: SaveData; leaving: boolean; onClose: () => void }) {
   const [sdk, setSdk] = useState<Sdk | null>(null);
@@ -57,7 +57,7 @@ function SignIn({ save, leaving, onClose }: { save: SaveData; leaving: boolean; 
 
   return (
     <div className="space-y-4">
-      <p className="text-sm leading-relaxed text-white/80">
+      <p className="text-sm leading-relaxed text-ink-80">
         {n > 0 ? <>你嘅 <b className="text-amber-200">{n.toLocaleString()} 款卡</b>同 <b className="text-amber-200">{save.points} pts</b> 而家只存喺呢個瀏覽器。</> : null}
         登入之後，喺手機、電腦都可以打開同一個收藏。
       </p>
@@ -68,7 +68,7 @@ function SignIn({ save, leaving, onClose }: { save: SaveData; leaving: boolean; 
       >
         <GoogleMark /> 用 Google 登入
       </button>
-      <form onSubmit={submit} className="space-y-2.5 border-t border-white/12 pt-4">
+      <form onSubmit={submit} className="space-y-2.5 border-t border-line-12 pt-4">
         <input className={field} type="email" required autoComplete="email" aria-label="電郵" placeholder="電郵" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input
           className={field}
@@ -81,7 +81,7 @@ function SignIn({ save, leaving, onClose }: { save: SaveData; leaving: boolean; 
           value={pw}
           onChange={(e) => setPw(e.target.value)}
         />
-        <button disabled={!sdk || busy} className="btn-primary h-12 w-full rounded-xl text-base font-black text-white">
+        <button disabled={!sdk || busy} className="btn-primary h-12 w-full rounded-xl text-base font-black text-ink">
           {busy ? "處理緊…" : mode === "in" ? "用電郵登入" : "開新帳戶"}
         </button>
         <div className="flex justify-between text-sm text-pink-200">
@@ -102,7 +102,7 @@ function SignIn({ save, leaving, onClose }: { save: SaveData; leaving: boolean; 
       <p role="status" className={`text-sm font-bold text-amber-200 ${msg ? "" : "hidden"}`}>
         {msg}
       </p>
-      <button onClick={onClose} className="btn-ghost h-12 w-full rounded-xl text-sm font-bold text-white/85">
+      <button onClick={onClose} className="btn-ghost h-12 w-full rounded-xl text-sm font-bold text-ink-85">
         {leaving ? "唔使，保留喺呢個瀏覽器" : "繼續做訪客"}
       </button>
     </div>
@@ -139,19 +139,19 @@ function SignedIn({ cloud, save, onClose }: { cloud: ReturnType<typeof useCloud>
     <div className="space-y-4">
       <div>
         <p className="truncate text-lg font-black">{account!.name || account!.email}</p>
-        {account!.name && <p className="truncate text-sm text-white/70">{account!.email}</p>}
+        {account!.name && <p className="truncate text-sm text-ink-70">{account!.email}</p>}
       </div>
       <div className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${bad ? "border-amber-300/50" : "border-emerald-400/40"}`}>
         {bad ? <CloudOff size={20} className="text-amber-200" /> : <CloudCheck size={20} className="text-emerald-300" />}
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-black">{bad ? "未同步" : state === "syncing" ? "同步緊…" : "已同步"}</span>
-          <span className="block text-xs text-white/75">{bad ? error : `${uniqueOwned(save).toLocaleString()} 款卡 · ${save.points} pts`}</span>
+          <span className="block text-xs text-ink-75">{bad ? error : `${uniqueOwned(save).toLocaleString()} 款卡 · ${save.points} pts`}</span>
         </span>
-        <button onClick={() => cloud.sync(true)} disabled={state === "syncing"} aria-label="即刻同步" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10 disabled:opacity-50">
+        <button onClick={() => cloud.sync(true)} disabled={state === "syncing"} aria-label="即刻同步" className="grid h-11 w-11 place-items-center rounded-full hover:bg-wash-strong disabled:opacity-50">
           <RefreshCw size={18} />
         </button>
       </div>
-      <p className="text-sm leading-relaxed text-white/75">喺其他裝置用同一個帳戶登入，就會見到呢個收藏。登出之後，呢個瀏覽器會變返空白訪客，收藏會留喺帳戶。</p>
+      <p className="text-sm leading-relaxed text-ink-75">喺其他裝置用同一個帳戶登入，就會見到呢個收藏。登出之後，呢個瀏覽器會變返空白訪客，收藏會留喺帳戶。</p>
       <p role="status" className={`text-sm font-bold text-amber-200 ${msg ? "" : "hidden"}`}>
         {msg}
       </p>
@@ -171,7 +171,7 @@ function SignedIn({ cloud, save, onClose }: { cloud: ReturnType<typeof useCloud>
           </div>
         </div>
       ) : (
-        <button onClick={() => setConfirm(true)} className="w-full py-2 text-sm text-white/65 underline underline-offset-4">
+        <button onClick={() => setConfirm(true)} className="w-full py-2 text-sm text-ink-65 underline underline-offset-4">
           刪除帳戶
         </button>
       )}

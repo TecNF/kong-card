@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CircleUser, Info, Layers, Library, Medal, Trophy } from "lucide-react";
+import { CircleUser, Info, Layers, Library, Medal, Moon, Sun, Trophy } from "lucide-react";
 import PackScreen from "./components/PackScreen";
 import Collection from "./components/Collection";
 import Ranking from "./components/Ranking";
@@ -12,6 +12,7 @@ import AccountDialog from "./components/AccountDialog";
 import { award } from "./lib/achievements";
 import { cloudReady } from "./lib/cloud";
 import { GameContext, type Game } from "./lib/game";
+import { ThemeContext, useThemeState } from "./lib/theme";
 import { useCloud } from "./lib/useCloud";
 import { useLeavePrompt } from "./lib/useLeavePrompt";
 import { CHANNELS, TOTAL_CARDS } from "./data/channels";
@@ -29,6 +30,7 @@ const TABS: { id: Tab; label: string; icon: typeof Layers }[] = [
 ];
 
 export default function App() {
+  const theme = useThemeState();
   const [tab, setTab] = useState<Tab>("draw");
   const [perRow, setPerRow] = usePerRow();
   const [save, setSave] = useState<SaveData>(() => loadSave());
@@ -98,10 +100,11 @@ export default function App() {
   }, [save.owned]);
 
   return (
+    <ThemeContext.Provider value={theme}>
     <GameContext.Provider value={game}>
     <div className="grid-bg min-h-screen overflow-x-clip">
       {/* header */}
-      <header className="sticky top-0 z-50 border-b border-white/8 bg-[#0a0816]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-line-8 bg-panel-85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-2 sm:flex-nowrap sm:py-3">
           <button onClick={() => setTab("draw")} className="flex shrink-0 items-center gap-2 text-left sm:gap-3">
             <span
@@ -117,7 +120,7 @@ export default function App() {
               <span className="block whitespace-nowrap font-display text-base leading-tight sm:text-lg">
                 Kong-Card
               </span>
-              <span className="hidden text-[10px] text-white/55 xl:block">非官方粉絲創作</span>
+              <span className="hidden text-[10px] text-ink-55 xl:block">非官方粉絲創作</span>
             </span>
           </button>
 
@@ -127,7 +130,7 @@ export default function App() {
                 key={t.id}
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
-                className="tab-btn flex flex-1 items-center justify-center gap-1.5 sm:flex-none whitespace-nowrap rounded-full border border-transparent px-2 py-2 text-xs font-black text-white/65 hover:text-white sm:px-3 lg:px-4"
+                className="tab-btn flex flex-1 items-center justify-center gap-1.5 sm:flex-none whitespace-nowrap rounded-full border border-transparent px-2 py-2 text-xs font-black text-ink-65 hover:text-ink sm:px-3 lg:px-4"
               >
                 <t.icon size={14} className="hidden sm:block" />
                 <span>{t.label}</span>
@@ -137,20 +140,28 @@ export default function App() {
 
           <div className="flex items-center gap-2 text-[11px]">
             <span className="min-w-[72px] whitespace-nowrap rounded-full border border-amber-300/30 text-center tabular-nums bg-amber-300/10 px-2.5 py-1.5 font-black text-amber-200 sm:px-3">{save.points} pts</span>
-            <span className="hidden min-w-[112px] whitespace-nowrap rounded-full border border-white/10 text-center lg:inline bg-white/5 px-3 py-1.5 font-bold text-white/70">
+            <span className="hidden min-w-[112px] whitespace-nowrap rounded-full border border-line-10 text-center lg:inline bg-wash px-3 py-1.5 font-bold text-ink-70">
               圖鑑 <b className="text-pink-300">{uniqueOwned(save)}</b>/{TOTAL_CARDS}
             </span>
             <span className="hidden whitespace-nowrap rounded-full border border-amber-300/25 lg:inline bg-amber-300/10 px-3 py-1.5 font-bold text-amber-200">
               UR {counts.ownedUR}/{counts.totalUR}
             </span>
+            <button
+              onClick={theme.toggle}
+              aria-label={theme.resolved === "dark" ? "切換至淺色模式" : "切換至深色模式"}
+              title={theme.resolved === "dark" ? "切換至淺色模式" : "切換至深色模式"}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line-20 text-ink-85 hover:bg-wash-strong"
+            >
+              {theme.resolved === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
             {(cloudReady || import.meta.env.DEV) && (
               <button
                 onClick={() => setDialog("account")}
                 aria-label={cloud.account ? `我的帳戶${cloud.state === "error" ? "，未同步" : ""}` : "登入"}
-                className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-full border ${cloud.account ? "border-emerald-400/60 text-emerald-200" : "border-white/20 text-white/85"} hover:bg-white/10`}
+                className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-full border ${cloud.account ? "border-emerald-400/60 text-emerald-200" : "border-line-20 text-ink-85"} hover:bg-wash-strong`}
               >
                 <CircleUser size={20} />
-                {cloud.state === "error" && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[#0a0816] bg-amber-300" />}
+                {cloud.state === "error" && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-panel bg-amber-300" />}
               </button>
             )}
           </div>
@@ -173,7 +184,7 @@ export default function App() {
               發掘你未見過嘅 YouTuber
             </span>
           </h1>
-          <p className="mt-2 hidden text-sm text-white/65 sm:block">
+          <p className="mt-2 hidden text-sm text-ink-65 sm:block">
             {TOTAL_CARDS.toLocaleString()} 個港台頻道 · 訂閱越多越稀有 · 每抽一張得 1 pt，儲點數玩連抽同特別卡包
           </p>
         </div>
@@ -187,7 +198,7 @@ export default function App() {
         {tab === "about" && <About onReset={onReset} />}
       </main>
 
-      <footer className="relative z-10 border-t border-white/8 pt-6 pb-32 text-center text-[11px] leading-relaxed text-white/35">
+      <footer className="relative z-10 border-t border-line-8 pt-6 pb-32 text-center text-[11px] leading-relaxed text-ink-35">
         Kong-Card · 非官方粉絲創作，與 YouTube / Google 及各頻道無關 · 訂閱數為約數（2026年12月）· {cloud.account ? "收藏已同步到你的帳戶" : "收藏記錄僅存於你的瀏覽器"}
       </footer>
       <AchievementToast
@@ -198,5 +209,6 @@ export default function App() {
       {dialog && <AccountDialog cloud={cloud} save={save} leaving={dialog === "leaving"} onClose={closeDialog} />}
     </div>
     </GameContext.Provider>
+    </ThemeContext.Provider>
   );
 }
