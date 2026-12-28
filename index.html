@@ -27,7 +27,21 @@
     <title>Kong-Card · 港台 YouTuber 卡牌</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until React mounts (and if the bundle ever fails to load, so
+           visitors never land on a blank white page). Replaced on mount. -->
+      <div
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;background:#07060f;color:#f2eefc;font-family:'Noto Sans TC','PingFang HK','Microsoft JhengHei',sans-serif;text-align:center;padding:1.5rem"
+      >
+        <div style="font-size:1.25rem;font-weight:900">Kong-Card · 港台 YouTuber 卡牌</div>
+        <div style="font-size:.875rem;color:#9b93b8">載入中…如果等候太耐仍未見內容，請重新整理頁面。</div>
+      </div>
+    </div>
+    <noscript>
+      <p style="text-align:center;padding:2rem;font-family:sans-serif">
+        Kong-Card 需要啟用 JavaScript 先可以玩。請喺瀏覽器設定開啟 JavaScript，再重新整理頁面。
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
