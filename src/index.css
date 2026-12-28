@@ -109,9 +109,9 @@ body {
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: rgba(255,255,255,.03); }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 8px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.24); }
+::-webkit-scrollbar-track { background: rgb(var(--ink-c) / .04); }
+::-webkit-scrollbar-thumb { background: rgb(var(--ink-c) / .16); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--ink-c) / .28); }
 
 /* ═══════════════ ambient grid ═══════════════ */
 .grid-bg::before {
@@ -415,16 +415,22 @@ body {
 }
 .card-back-logo .mark {
   display: block;
-  width: 34cqw;
-  margin: 0 auto 4cqw;
+  width: 30cqw;
+  margin: 0 auto 2.5cqw;
   color: #ff5fa2;
   filter: drop-shadow(0 0 3cqw rgba(255,46,136,.5));
 }
 .card-back-logo .small {
-  font-family: "Zen Dots", sans-serif;
-  font-size: 7cqw;
-  color: rgba(255,255,255,.75);
-  margin-top: 1cqw;
+  /* 港卡 wordmark under the speaker mark (Zen Dots has no CJK glyphs,
+     so Noto Sans TC carries the characters). */
+  font-family: "Zen Dots", "Noto Sans TC", sans-serif;
+  font-size: 12cqw;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  color: rgba(255,255,255,.92);
+  text-shadow: 0 0 3cqw rgba(255,46,136,.45);
 }
 
 /* flip mechanics */
@@ -587,6 +593,14 @@ body {
   color: #ffd9ea;
   box-shadow: 0 0 16px rgba(255, 46, 136, 0.25);
 }
+/* Light theme: pale #ffd9ea text and the faint tint vanish on white, so
+   use a deeper pink label on a clearly tinted pill. */
+:root[data-theme="light"] .tab-btn[aria-selected="true"] {
+  background: linear-gradient(180deg, rgba(255, 46, 136, 0.24), rgba(255, 46, 136, 0.1));
+  border-color: rgba(219, 39, 119, 0.65);
+  color: #9d174d;
+  box-shadow: 0 0 12px rgba(255, 46, 136, 0.18);
+}
 
 .silhouette { filter: brightness(0.13) saturate(0) blur(1.2px); }
 
@@ -609,18 +623,21 @@ body {
 
 .chip {
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--wash);
   transition: all 0.15s ease;
 }
-.chip:hover { background: rgba(255, 255, 255, 0.09); }
+.chip:hover { background: var(--wash-strong); }
 .chip.active {
   border-color: color-mix(in srgb, var(--chip-c, #ff2e88) 70%, transparent);
   background: color-mix(in srgb, var(--chip-c, #ff2e88) 16%, transparent);
-  color: color-mix(in srgb, var(--chip-c, #ff2e88) 70%, white);
+  color: color-mix(in srgb, var(--chip-c, #ff2e88) 70%, var(--ink));
   box-shadow: 0 0 12px color-mix(in srgb, var(--chip-c, #ff2e88) 30%, transparent);
 }
 
 .btn-primary {
+  /* Label stays white on the gradient in both themes, whatever text-*
+     class the button element also carries. */
+  color: #fff;
   background: linear-gradient(135deg, #ff2e88, #b024ff 55%, #2ee6ff 130%);
   box-shadow: 0 6px 24px rgba(255, 46, 136, 0.35), inset 0 1px 0 rgba(255,255,255,.25);
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s;
@@ -678,7 +695,7 @@ body {
 }
 .hold-card img { pointer-events: none; }
 .hold-card[aria-disabled="false"]:active { transform: scale(0.95); }
-.hold-card:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.hold-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 @keyframes sheet-in {
   from { transform: translateY(100%); }
