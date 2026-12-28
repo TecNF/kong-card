@@ -304,7 +304,7 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
                   >
                     <HoldCard enabled={flipped[i]} label={`${c.name}，長按睇詳情`} onHold={() => setDetail(c)}>
                       {flipped[i] && <div className="burst go" style={{ ["--burst-c" as string]: RARITY_INFO[rar].glow }} />}
-                      <div className="flip-scene relative w-full" style={{ aspectRatio: "5/7" }}>
+                      <div className="flip-scene relative w-full" style={{ aspectRatio: "5/7", ["--pack-c" as string]: themeColor }}>
                         <div className={`flip-inner ${flipped[i] ? "flipped" : ""}`}>
                           <div className="flip-face">
                             <CardBack />
@@ -317,11 +317,11 @@ export default function PackScreen({ save, perRow, onPerRow, onCommit, onUnlock,
                     </HoldCard>
                     {/* always two lines, so nothing shifts when the names appear */}
                     <div className={`mt-1.5 text-center text-[11px] leading-4 text-ink-85 sm:text-xs ${flipped[i] ? "" : "invisible"}`}>
-                      <div className="truncate" title={c.name}>
+                      <div className="result-name truncate" title={c.name}>
                         {c.name}
                       </div>
                       <div className="truncate text-ink-65">
-                        <b style={{ color: RARITY_INFO[rar].color }}>{rar}</b> {newFlags[i] ? "新卡" : `×${save.owned[c.id] ?? 1}`}
+                        <b className="rar-txt" data-rar={rar} style={{ color: RARITY_INFO[rar].color }}>{rar}</b> {newFlags[i] ? "新卡" : `×${save.owned[c.id] ?? 1}`}
                       </div>
                     </div>
                   </div>
@@ -476,10 +476,10 @@ function PackArt({ theme, themeName, poolCount, count }: { theme: PackTheme; the
     <div className="absolute inset-0 flex flex-col items-center justify-between py-5 text-center">
       <div className="pack-zigzag top" />
       <div
-        className="flex items-center gap-1.5 font-display text-xl"
+        className="pack-brand flex items-center gap-1.5 font-display text-xl"
         style={{ background: "linear-gradient(180deg,#ffd76a,#ff2e88 70%,#a02eff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
       >
-        <SpeakerMark className="w-6 text-amber-200" />
+        <SpeakerMark className="pack-brand-icon w-6" />
         Kong-Card
       </div>
       <div className="pack-faces">
@@ -488,8 +488,8 @@ function PackArt({ theme, themeName, poolCount, count }: { theme: PackTheme; the
         ))}
       </div>
       <div>
-        <div className="text-base font-black text-ink">{themeName}</div>
-        <div className="mt-0.5 text-[11px] text-ink-70">
+        <div className="pack-name text-base font-black text-white">{themeName}</div>
+        <div className="mt-0.5 text-[11px] text-white/70">
           {poolCount.toLocaleString()} 款 · 每次 {count} 張
         </div>
       </div>

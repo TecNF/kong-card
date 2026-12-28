@@ -184,6 +184,12 @@ body {
   padding: 1.2cqw 2cqw;
 }
 .card-name {
+  /* Serif TC Black: HK newspaper-headline feel, matching the 港卡
+     wordmark. Colour is fixed light — the frame is a dark printed
+     card in BOTH themes, so it must never follow the page ink token
+     (in light mode that rendered the name dark-on-dark). */
+  font-family: "Noto Serif TC", serif;
+  color: #f2eefc;
   font-weight: 900;
   font-size: 4.6cqw;
   line-height: 1.15;
@@ -195,7 +201,9 @@ body {
 }
 .card-alt {
   font-size: 2.6cqw;
-  color: var(--dim);
+  /* fixed muted tone for the always-dark card frame (not var(--dim),
+     which turns dark in light theme) */
+  color: #9b93b8;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -381,7 +389,7 @@ body {
   justify-content: space-between;
   align-items: center;
   font-size: 2.5cqw;
-  color: var(--dim);
+  color: #9b93b8;
   font-family: "Zen Dots", monospace;
 }
 .stars { white-space: nowrap; color: var(--neon-gold); font-size: 3.4cqw; letter-spacing: 0.15cqw; text-shadow: 0 0 1.5cqw rgba(255,200,69,.7); }
@@ -393,7 +401,9 @@ body {
   border-radius: 4.5cqw;
   overflow: hidden;
   background:
-    radial-gradient(90% 60% at 50% 20%, rgba(255, 46, 136, 0.25), transparent 60%),
+    /* pack theme colour threads pack → back → burst, so the opening
+       animation and the result read as one design (set on .flip-scene) */
+    radial-gradient(90% 60% at 50% 20%, color-mix(in srgb, var(--pack-c, #ff2e88) 32%, transparent), transparent 60%),
     radial-gradient(80% 60% at 50% 90%, rgba(46, 230, 255, 0.18), transparent 60%),
     linear-gradient(160deg, #171231, #0a0817 60%);
   box-shadow: 0 0 0 0.45cqw #2c2450, 0 1.5cqw 4cqw rgba(0,0,0,.55);
@@ -405,36 +415,70 @@ body {
   position: absolute;
   inset: 3cqw;
   border-radius: 3cqw;
-  border: 0.4cqw dashed rgba(255,255,255,.22);
-  background-image: radial-gradient(rgba(255,255,255,.08) 0.4cqw, transparent 0.4cqw);
+  border: 0.35cqw solid rgba(255,255,255,.22);
+  background-image: radial-gradient(rgba(255,255,255,.05) 0.4cqw, transparent 0.4cqw);
   background-size: 5cqw 5cqw;
 }
 .card-back-logo {
   position: relative;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44cqw;
+  padding-top: 10cqw;
+}
+/* slim medallion ring around the speaker mark — kept quiet so the
+   emblem reads as a small crest, not the hero of the card */
+.card-back-logo::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40cqw;
+  height: 40cqw;
+  border-radius: 50%;
+  border: 0.35cqw solid color-mix(in srgb, var(--pack-c, #ff2e88) 45%, transparent);
+  box-shadow: inset 0 0 3cqw color-mix(in srgb, var(--pack-c, #ff2e88) 12%, transparent);
 }
 .card-back-logo .mark {
   display: block;
-  width: 30cqw;
-  margin: 0 auto 2.5cqw;
+  width: 21cqw;
   color: #ff5fa2;
-  filter: drop-shadow(0 0 3cqw rgba(255,46,136,.5));
+  filter: drop-shadow(0 0 1.8cqw color-mix(in srgb, var(--pack-c, #ff2e88) 45%, transparent));
 }
 .card-back-logo .small {
-  /* 港卡 wordmark under the speaker mark (Zen Dots has no CJK glyphs,
-     so Noto Sans TC carries the characters). */
-  font-family: "Zen Dots", "Noto Sans TC", sans-serif;
-  font-size: 12cqw;
+  /* 港卡 wordmark under the speaker mark. Noto Serif TC Black — the
+     traditional Hong Kong newspaper-headline serif (明報-style), which
+     gives the card back an old-school HK print feel. (Zen Dots has no
+     CJK glyphs; the previous sans fell back to Noto Sans TC.) */
+  margin-top: 16cqw;
+  font-family: "Noto Serif TC", serif;
+  font-size: 13cqw;
   font-weight: 900;
   line-height: 1.15;
-  letter-spacing: 0.3em;
-  padding-left: 0.3em;
-  color: rgba(255,255,255,.92);
-  text-shadow: 0 0 3cqw rgba(255,46,136,.45);
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  color: rgba(255,255,255,.94);
+  text-shadow: 0 0 3cqw color-mix(in srgb, var(--pack-c, #ff2e88) 50%, transparent);
+}
+.card-back-logo .tiny {
+  margin-top: 3cqw;
+  font-family: "Zen Dots", sans-serif;
+  font-size: 3.2cqw;
+  white-space: nowrap;
+  letter-spacing: 0.45em;
+  padding-left: 0.45em;
+  color: rgba(255,255,255,.5);
 }
 
 /* flip mechanics */
-.flip-scene { perspective: 1400px; }
+/* container-type makes this the cqw reference for BOTH faces: the back
+   face has no .card ancestor, so without it its cqw units fall back to
+   viewport width and the back design changed size/cropping between
+   1-draw (wide card) and 5/10-draw (narrow per-row cards). The front's
+   own .card container stays the nearest one for front internals. */
+.flip-scene { perspective: 1400px; container-type: inline-size; }
 .flip-inner {
   position: relative;
   width: 100%;
@@ -678,6 +722,37 @@ body {
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
 }
 .pack.locked .pack-faces { filter: grayscale(1) brightness(0.4); }
+/* Pack-local colours are fixed light: the pack design is the same
+   dark design in both themes (its text must not follow page ink). */
+.pack-brand-icon { color: #fcd34d; }
+
+/* Pack name plate — same pill structure in both themes (dark colours
+   here; the light override below only recolours it). */
+.pack-name {
+  display: inline-block;
+  padding: 0.35em 1.1em 0.45em;
+  border-radius: 999px;
+  background: rgba(8, 6, 20, 0.45);
+  border: 1.5px solid color-mix(in srgb, var(--pack-c, #ff2e88) 55%, transparent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Result-page channel name: same Serif TC voice as the card front and
+   the 港卡 wordmark, so pack → back → front → result share one type
+   system in both themes. */
+.result-name {
+  font-family: "Noto Serif TC", serif;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+/* Rarity label under result cards: rarity colours are pastel-tuned
+   for dark backgrounds; deepen them on light surfaces. */
+:root[data-theme="light"] .rar-txt[data-rar="N"] { color: #5b6b82 !important; }
+:root[data-theme="light"] .rar-txt[data-rar="R"] { color: #0369a1 !important; }
+:root[data-theme="light"] .rar-txt[data-rar="SR"] { color: #7c3aed !important; }
+:root[data-theme="light"] .rar-txt[data-rar="SSR"] { color: #b45309 !important; }
+:root[data-theme="light"] .rar-txt[data-rar="UR"] { color: #be185d !important; }
+
 
 @media (prefers-reduced-motion: reduce) {
   .pack-idle, .art-ring, .holo, .sparkle, .pack-sheen, .pulse-glow { animation: none; }
